@@ -30,7 +30,7 @@ export default function CityPanel({
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: '100%', opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-        className="fixed right-0 top-0 bottom-0 w-full max-w-md z-40 glass-panel overflow-y-auto md:right-4 md:top-4 md:bottom-4 md:rounded-2xl md:max-h-[calc(100vh-2rem)] shadow-glass"
+        className="fixed right-0 top-0 bottom-0 w-full max-w-md z-[70] glass-panel overflow-y-auto md:right-4 md:top-4 md:bottom-4 md:rounded-2xl md:max-h-[calc(100vh-2rem)] shadow-glass"
       >
         <div className="sticky top-0 z-10 glass-panel border-b border-white/10 p-4 flex items-start justify-between">
           <div>
@@ -69,9 +69,10 @@ export default function CityPanel({
             onClick={onAddMemory}
             className="w-full py-3 rounded-xl bg-balad-accent hover:bg-balad-accent/90 text-white font-semibold transition-colors shadow-glow"
           >
-            ✨ Add memory here
+            ＋ Add memory here
           </button>
 
+          <Link className="block text-center text-balad-sand" href={`/cities/${city.id}`}>Explore {city.name} →</Link>
           {galleryImages.length > 0 && (
             <section>
               <h3 className="font-display font-semibold mb-3">Gallery</h3>

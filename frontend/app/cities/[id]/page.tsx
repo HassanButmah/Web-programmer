@@ -11,7 +11,7 @@ import StoryCard from '@/components/stories/StoryCard';
 import GlassCard from '@/components/ui/GlassCard';
 
 export default function CityPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>() ?? {id:''};
   const router = useRouter();
   const { user } = useAuth();
   const [city, setCity] = useState<City | null>(null);

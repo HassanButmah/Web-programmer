@@ -23,7 +23,7 @@ function AddMemoryForm() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<StoryCategory>('MEMORY');
-  const [cityId, setCityId] = useState(searchParams.get('cityId') || '');
+  const [cityId, setCityId] = useState(searchParams?.get('cityId') || '');
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
   const [images, setImages] = useState<File[]>([]);
@@ -39,7 +39,7 @@ function AddMemoryForm() {
   useEffect(() => {
     api.cities.list().then(({ cities: c }) => {
       setCities(c);
-      const preselect = searchParams.get('cityId');
+      const preselect = searchParams?.get('cityId');
       if (preselect) {
         const city = c.find((x) => x.id === preselect);
         if (city) {
@@ -82,6 +82,7 @@ function AddMemoryForm() {
       formData.append('latitude', String(lat));
       formData.append('longitude', String(lng));
       formData.append('category', category);
+      if(images.length>5 || images.reduce((n,f)=>n+f.size,0)>4000000)throw Error('Choose up to 5 images under 4 MB total.');
       images.forEach((img) => formData.append('images', img));
 
       const { story, pointsEarned } = await api.stories.create(formData);
@@ -167,7 +168,7 @@ function AddMemoryForm() {
           </div>
 
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Images (up to 5)</label>
+            <label className="block text-sm text-gray-400 mb-1">Images (up to 5, 4 MB total)</label>
             <input
               type="file"
               accept="image/*"

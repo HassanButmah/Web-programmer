@@ -49,7 +49,7 @@ export const createStory = async (
   if (req.files && Array.isArray(req.files) && req.files.length > 0) {
     imageUrls = await uploadImages(req.files as Express.Multer.File[]);
   } else if (bodyImages && Array.isArray(bodyImages)) {
-    imageUrls = bodyImages;
+    imageUrls = bodyImages.filter((url:unknown)=>typeof url==='string' && /^\/api\/photo\/[a-z0-9]+$/.test(url)).slice(0,5);
   }
 
   const story = await prisma.story.create({

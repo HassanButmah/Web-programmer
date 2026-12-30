@@ -22,7 +22,7 @@ function LoginForm() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push(searchParams.get('redirect') || '/');
+      const next = searchParams?.get('redirect') || '/'; router.push(/^\/[a-z0-9/-]+$/i.test(next) ? next : '/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -84,9 +84,7 @@ function LoginForm() {
             </Link>
           </p>
 
-          <div className="mt-4 pt-4 border-t border-white/10 text-xs text-gray-600 text-center">
-            Demo: demo@baladverse.com / demo1234
-          </div>
+          
         </GlassCard>
       </motion.div>
     </div>

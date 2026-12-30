@@ -1,18 +1,8 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Playfair_Display } from 'next/font/google';
+import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth-context';
 import Navbar from '@/components/layout/Navbar';
-
-const display = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-display',
-});
-
-const body = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-body',
-});
 
 export const metadata: Metadata = {
   title: 'BaladVerse — Stories of Palestine',
@@ -27,7 +17,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${display.variable} ${body.variable} font-body`}>
+      <body className="font-body">
         <AuthProvider>
           <Navbar />
           <main className="min-h-screen">{children}</main>
@@ -36,3 +26,4 @@ export default function RootLayout({
     </html>
   );
 }
+import './atlas.css';

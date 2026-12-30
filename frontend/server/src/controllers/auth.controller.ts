@@ -1,3 +1,4 @@
+import {sessionKey} from '../lib/session';
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -6,7 +7,7 @@ import { prisma } from '../lib/prisma';
 const signToken = (userId: string, email: string) =>
   jwt.sign(
     { userId, email },
-    process.env.JWT_SECRET || 'dev-secret',
+    sessionKey(),
     { expiresIn: '7d' }
   );
 

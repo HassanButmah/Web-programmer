@@ -12,13 +12,13 @@ import { CATEGORY_COLORS, CATEGORY_LABELS } from '@/lib/types';
 import GlassCard from '@/components/ui/GlassCard';
 
 function StoryDetail() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>() ?? {id:''};
   const searchParams = useSearchParams();
   const { user } = useAuth();
   const [story, setStory] = useState<Story | null>(null);
   const [liked, setLiked] = useState(false);
   const [loading, setLoading] = useState(true);
-  const pointsEarned = searchParams.get('points');
+  const pointsEarned = searchParams?.get('points');
 
   useEffect(() => {
     if (!id) return;

@@ -1,3 +1,4 @@
+import {prisma} from './lib/prisma';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -36,6 +37,11 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'BaladVerse API' });
 });
 
+app.get('/api/photo/:id',async(req,res)=>{
+ const photo=await prisma.photo.findUnique({where:{id:req.params.id}});
+ if(!photo){res.sendStatus(404);return}
+ res.type('image/webp').set('Cache-Control','public,max-age=86400').send(Buffer.from(photo.bytes));
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/cities', cityRoutes);
@@ -52,11 +58,9 @@ app.use(
   ) => {
     console.error(err);
     res.status(err.status || 500).json({
-      error: err.message || 'Internal server error',
+      error: 'Unable to process request',
     });
   }
 );
 
-app.listen(PORT, () => {
-  console.log(`BaladVerse API running on http://localhost:${PORT}`);
-});
+export default app;

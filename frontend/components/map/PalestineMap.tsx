@@ -4,7 +4,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import L from 'leaflet';
 import type { City } from '@/lib/types';
 
-const PALESTINE_CENTER: L.LatLngExpression = [31.7, 35.2];
+const PALESTINE_CENTER: L.LatLngExpression = [31.98, 35.15];
 const DEFAULT_ZOOM = 8;
 
 /** Free dark tiles — no API key (CARTO + OpenStreetMap data). */
@@ -48,9 +48,11 @@ export default function PalestineMap({
     const map = L.map(mapContainer.current, {
       center: PALESTINE_CENTER,
       zoom: DEFAULT_ZOOM,
-      zoomControl: true,
+      zoomControl: false,
     });
 
+    L.control.zoom({position:'bottomright'}).addTo(map);
+    if(!pickMode && !heatmapData) map.fitBounds([[31.30,34.26],[33.03,35.55]],{paddingTopLeft:window.innerWidth>=1000?[450,60]:[30,195],paddingBottomRight:[40,100],maxZoom:9});
     L.tileLayer(TILE_URL, {
       attribution: TILE_ATTRIBUTION,
       maxZoom: 19,
@@ -129,25 +131,12 @@ export default function PalestineMap({
 
       const icon = L.divIcon({
         className: 'city-marker-leaflet',
-        html: `
-          <div class="flex flex-col items-center cursor-pointer group">
-            <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-glow transition-transform group-hover:scale-110 ${
-              isSelected
-                ? 'bg-[#2d8a5e] text-white ring-2 ring-white'
-                : isTrending
-                  ? 'bg-[#d4a853] text-[#0a0f0d] animate-pulse'
-                  : 'bg-[#121a16] border-2 border-[#2d8a5e]/60 text-[#2d8a5e]'
-            }">${city.storyCount}</div>
-            <div class="mt-1 px-2 py-0.5 rounded-md bg-black/70 text-white text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-              ${city.name}${isTrending ? ' 🔥' : ''}
-            </div>
-          </div>
-        `,
-        iconSize: [48, 56],
-        iconAnchor: [24, 48],
+        html: '<span class="pin '+(isSelected?'chosen':isTrending?'hot':'')+'"></span>',
+        iconSize:[20,20],iconAnchor:[10,10],
       });
 
-      const marker = L.marker([city.latitude, city.longitude], { icon });
+      const marker = L.marker([city.latitude, city.longitude], { icon, title:city.name,alt:city.name });
+      marker.bindTooltip(city.name+' · '+city.nameAr,{direction:'top',offset:[0,-10]});
       marker.on('click', () => onCityClick?.(city));
       marker.addTo(layer);
     });
@@ -158,7 +147,7 @@ export default function PalestineMap({
     if (!map || !selectedCityId) return;
     const city = cities.find((c) => c.id === selectedCityId);
     if (city) {
-      map.flyTo([city.latitude, city.longitude], 10, { duration: 1.2 });
+      map.flyTo([city.latitude, city.longitude], 10, { duration: 0.38 });
     }
   }, [selectedCityId, cities]);
 

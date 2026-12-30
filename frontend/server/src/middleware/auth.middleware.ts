@@ -1,3 +1,4 @@
+import {sessionKey} from '../lib/session';
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
@@ -25,7 +26,7 @@ export const authenticate = (
   try {
     const payload = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'dev-secret'
+      sessionKey()
     ) as AuthPayload;
     req.user = payload;
     next();
@@ -49,7 +50,7 @@ export const optionalAuth = (
   try {
     const payload = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'dev-secret'
+      sessionKey()
     ) as AuthPayload;
     req.user = payload;
   } catch {

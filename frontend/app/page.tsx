@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import type { City, Story } from '@/lib/types';
 import CityPanel from '@/components/map/CityPanel';
@@ -18,6 +18,9 @@ const PalestineMap = dynamic(() => import('@/components/map/PalestineMap'), {
 });
 
 export default function HomePage() {
+  const [query,setQuery]=useState('');
+  const [failed,setFailed]=useState(false);
+  const active=useRef('');
   const router = useRouter();
   const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<City | null>(null);
@@ -29,23 +32,26 @@ export default function HomePage() {
     api.cities
       .list()
       .then(({ cities: c }) => setCities(c))
-      .catch(console.error)
+      .catch(()=>setFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
   const handleCityClick = useCallback(async (city: City) => {
+    active.current=city.id;
+    setQuery('');setGalleryImages([]);setPanelStories([]);
     setSelectedCity(city);
     try {
       const data = await api.cities.get(city.id);
+      if(active.current!==city.id)return;
       setPanelStories(data.recentStories);
       setGalleryImages(data.galleryImages);
       setSelectedCity(data.city);
     } catch {
-      setPanelStories([]);
+      if(active.current===city.id)setPanelStories([]);
     }
   }, []);
 
-  const handleClose = () => setSelectedCity(null);
+  const handleClose = () => {active.current='';setSelectedCity(null)};
 
   const handleAddMemory = () => {
     if (selectedCity) {
@@ -54,7 +60,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative h-screen w-full overflow-hidden">
+    <div className="relative h-[100dvh] w-full overflow-hidden">
       <PalestineMap
         cities={cities}
         selectedCityId={selectedCity?.id}
@@ -62,22 +68,18 @@ export default function HomePage() {
         className="absolute inset-0"
       />
 
-      {/* Header overlay */}
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="absolute top-0 left-0 right-0 z-30 p-4 md:pl-24 pointer-events-none"
-      >
-        <div className="glass-card inline-block px-5 py-3 pointer-events-auto">
-          <h1 className="font-display text-2xl md:text-3xl font-bold text-white">
-            Balad<span className="text-balad-accent">Verse</span>
-          </h1>
-          <p className="text-sm text-gray-400 mt-0.5">
-            Explore Palestine through stories & memories
-          </p>
-        </div>
-      </motion.header>
-
+      <header className={selectedCity?'atlas viewing':'atlas'}>
+        <div className="signature"><svg width="36" height="42" viewBox="0 0 36 42" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 39V19Q3 8 18 2Q33 8 33 19V39ZM9 39V20Q9 12 18 8Q27 12 27 20V39M3 30L15 21L33 34M3 37L22 25L33 31"/><circle cx="19" cy="17" r="2"/></svg><span>Balad<em>Verse</em></span></div>
+        <div className="caption">PALESTINE　 /　 فلسطين</div>
+        <h1>Every city has<br/>a <i>story.</i></h1>
+        <p>Find a place you remember, or discover it through someone else’s eyes.</p>
+        <form onSubmit={e=>{e.preventDefault();const c=cities.find(c=>query.trim()&&[c.name,c.nameAr].some(x=>x?.toLowerCase().includes(query.trim().toLowerCase())));if(c)handleCityClick(c)}}>
+        <input aria-label="Find a city" type="search" dir="auto" placeholder="Find a city · ابحث عن مدينة" value={query} onChange={e=>setQuery(e.target.value)}/>
+        {query.trim() && <div className="matches">{cities.filter(c=>[c.name,c.nameAr].some(x=>x?.toLowerCase().includes(query.trim().toLowerCase()))).map(c=><button type="button" key={c.id} onClick={()=>handleCityClick(c)}>{c.name}<span>{c.nameAr}</span></button>)}<small>No matching city</small></div>}
+        </form>
+        {failed?<button onClick={()=>location.reload()}>Couldn’t load cities · Retry</button>:<div className="places">{['Hebron','Jerusalem','Jaffa'].map(name=>cities.find(c=>c.name===name)).map(c=>c&&<button key={c.id} onClick={()=>handleCityClick(c)}>{c.name}</button>)}</div>}
+        <Link href="/explore">Explore {cities.length||''} cities　↗</Link>
+      </header>
       {loading && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-balad-night/50">
           <div className="glass-card px-6 py-4 text-balad-accent animate-pulse">

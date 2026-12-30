@@ -6,12 +6,12 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 
 const links = [
-  { href: '/', label: 'Map', icon: '🗺️' },
-  { href: '/feed', label: 'Feed', icon: '📖' },
-  { href: '/explore', label: 'Explore', icon: '🏙️' },
-  { href: '/trending', label: 'Trending', icon: '🔥' },
-  { href: '/add', label: 'Add', icon: '✨' },
-  { href: '/profile', label: 'Profile', icon: '👤' },
+  { href: '/', label: 'Map', icon: '◎' },
+  { href: '/feed', label: 'Feed', icon: '▤' },
+  { href: '/explore', label: 'Explore', icon: '◇' },
+  { href: '/trending', label: 'Trending', icon: '↗' },
+  { href: '/add', label: 'Add', icon: '＋' },
+  { href: '/profile', label: 'Profile', icon: '◯' },
 ];
 
 export default function Navbar() {
@@ -39,7 +39,7 @@ export default function Navbar() {
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <span>{link.icon}</span>
+                <span className="text-xl w-6 text-center">{link.icon}</span>
                 <span className="font-medium">{link.label}</span>
               </motion.span>
             </Link>
