@@ -1,8 +1,14 @@
+import { supplement, addClearFootprints } from "./footprints";
 import { VectorTile, classifyRings } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
 import type { Point } from "./Flight";
 export type XY = [number, number];
-export type Block = { rings: XY[][]; height: number; floor: number };
+export type Block = {
+  rings: XY[][];
+  height: number;
+  floor: number;
+  inferred?: boolean;
+};
 export type Road = { path: XY[]; width: number; kind: string };
 type Parcel = { kind: string; rings: XY[][] };
 export type World = {
@@ -216,7 +222,12 @@ export async function landscape(
     );
     return { canvas: image, ok: status.every((s) => s.status === "fulfilled") };
   };
-  const [dem, sat] = await Promise.all([raster(true), raster(false), vector()]);
+  const [dem, sat, extra] = await Promise.all([
+    raster(true),
+    raster(false),
+    supplement(tiles(1, 840), cx, cy, scale, signal),
+    vector(),
+  ]);
   signal.throwIfAborted();
   const data = [...terrain.entries()].map(([key, h]) => {
     const [x, y] = key.split(",").map(Number);
@@ -247,6 +258,7 @@ export async function landscape(
       Math.max(-1099, Math.min(1099, x)),
       Math.max(-1099, Math.min(1099, z)),
     ) - base;
+  addClearFootprints(blocks, roads, extra);
   blocks.sort(
     (a, b) => Math.hypot(...a.rings[0][0]) - Math.hypot(...b.rings[0][0]),
   );

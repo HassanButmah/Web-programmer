@@ -264,8 +264,10 @@ export function renderTown(scene: T.Scene, world: World, small: boolean) {
     nearby = new Map<number, number>();
   const cell = (x: number, z: number) =>
     Math.floor(x / 5) * 5000 + Math.floor(z / 5);
-  const walls = batch(),
-    solid = batch();
+  const models = [
+    { walls: batch(), solid: batch() },
+    { walls: batch(), solid: batch() },
+  ];
   // Paint the road surface onto the terrain mesh, including the shoulder through bends.
   const pavement = document.createElement("canvas");
   pavement.width = pavement.height = small ? 2048 : 3072;
@@ -302,7 +304,7 @@ export function renderTown(scene: T.Scene, world: World, small: boolean) {
       paint.stroke();
     }
   for (const b of blocks) {
-    if (!b.rings[0]?.length) continue;
+    if (b.inferred || !b.rings[0]?.length) continue;
     ctx.beginPath();
     for (const [x, z] of b.rings[0]) ctx.lineTo(x, z);
     ctx.closePath();
@@ -404,6 +406,7 @@ export function renderTown(scene: T.Scene, world: World, small: boolean) {
     "#ccc5b6",
   ];
   for (const block of blocks) {
+    const { walls, solid } = models[block.inferred ? 1 : 0];
     const ring = block.rings[0];
     if (ring.length < 3) continue;
     let x = 0,
@@ -481,9 +484,13 @@ export function renderTown(scene: T.Scene, world: World, small: boolean) {
         );
       }
   }
-  const fronts = walls.draw(scene, facade(rand)),
-    windows = fronts?.material.map;
-  solid.draw(scene);
+  const facades = models.map(({ walls, solid }) => {
+    const fronts = walls.draw(scene, facade(rand)),
+      windows = fronts?.material.map;
+    if (fronts)
+      fronts.material.addEventListener("dispose", () => windows?.dispose());
+    return { fronts, windows, shell: solid.draw(scene) };
+  });
   const vegetation: T.InstancedMesh[] = [];
   function instances(
     shape: T.BufferGeometry,
@@ -701,14 +708,17 @@ export function renderTown(scene: T.Scene, world: World, small: boolean) {
     cam.lookAt(aim);
     sky.position.copy(eye);
   }
-  function details(show: boolean) {
+  function details(show: boolean, includeInferred: boolean) {
     for (const mesh of vegetation) mesh.visible = show;
-    if (fronts) {
-      fronts.material.map = show && windows ? windows : null;
-      fronts.material.needsUpdate = true;
-    }
+    facades.forEach(({ fronts, windows, shell }, i) => {
+      const visible = i === 0 || includeInferred;
+      if (shell) shell.visible = visible;
+      if (fronts) {
+        fronts.visible = visible;
+        fronts.material.map = show && windows ? windows : null;
+        fronts.material.needsUpdate = true;
+      }
+    });
   }
-  if (fronts)
-    fronts.material.addEventListener("dispose", () => windows?.dispose());
   return { pose, walk, distances, details };
 }

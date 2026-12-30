@@ -28,6 +28,8 @@ export default function Cinema({
     [notice, setNotice] = useState(""),
     [show, setShow] = useState(false),
     [retry, setRetry] = useState(0);
+  const [includeEstimates, setIncludeEstimates] = useState(true);
+  const [sources, setSources] = useState({ drawn: 0, inferred: 0 });
   const [photos, setPhotos] = useState(false),
     [walking, setWalking] = useState(false),
     [count, setCount] = useState(0),
@@ -37,6 +39,7 @@ export default function Cinema({
     walking: false,
     route: 0,
     details: true,
+    estimates: true,
     yaw: 0,
     pitch: 0,
     move: 0,
@@ -45,6 +48,15 @@ export default function Cinema({
     update: 0,
   });
   function setWalk(on: boolean, position: number) {
+    if (
+      position > 0 &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      box.current?.animate([{ opacity: 0.24 }, { opacity: 1 }], {
+        duration: 380,
+        easing: "ease-out",
+      });
+    }
     Object.assign(lens.current, { walking: on, move: 0, yaw: 0, pitch: 0 });
     lens.current.update++;
     time.current = position;
@@ -140,6 +152,8 @@ export default function Cinema({
         world,
         small,
       );
+      const inferred = world.blocks.filter((b) => b.inferred).length;
+      setSources({ drawn: world.blocks.length - inferred, inferred });
       setCount(distances.length);
       const v = lens.current;
       function keys(e: KeyboardEvent) {
@@ -216,6 +230,7 @@ export default function Cinema({
       let last = performance.now(),
         previous = -1,
         revision = -1,
+        showExtra = true,
         decorated = true;
       const tick = (now: number) => {
         if (!renderer || signal.aborted) return;
@@ -237,9 +252,10 @@ export default function Cinema({
         if (previous !== time.current || revision !== v.update) {
           revision = v.update;
           const t = (previous = time.current);
-          if (v.details !== decorated) {
+          if (v.details !== decorated || v.estimates !== showExtra) {
             decorated = v.details;
-            details(decorated);
+            showExtra = v.estimates;
+            details(decorated, showExtra);
             renderer.shadowMap.needsUpdate = true;
           }
           if (v.walking) walk(cam, t, v.yaw, v.pitch, v.route);
@@ -410,16 +426,20 @@ export default function Cinema({
             <span>
               محاكاة ·{" "}
               {decor
-                ? "الواجهات والأشجار والارتفاعات تقريبية"
-                : "ارتفاعات المباني تقريبية"}
+                ? "المباني والأشجار تقريبية"
+                : "حدود المباني وارتفاعاتها تقريبية"}
               {notice && " · " + notice}
             </span>
             <details>
               <summary>المشهد ومصادره</summary>
               <div dir="ltr">
                 <p dir="rtl">
-                  حدود المباني ومسارات الطرق حسب البيانات المتاحة. صور الأرض من
-                  ٢٠١٦ و٢٠١٧، وقد تختلف عن واقع اليوم.
+                  حدود المباني المتاحة من الخريطة ({sources.drawn})
+                  {sources.inferred > 0 && (
+                    <> ومن تقديرات آلية لصور جوية ({sources.inferred})</>
+                  )}
+                  . المسارات حسب بيانات الطرق المتاحة. صور الأرض من ٢٠١٦ و٢٠١٧،
+                  وقد تختلف عن واقع اليوم.
                 </p>
                 <label dir="rtl">
                   <input
@@ -433,10 +453,32 @@ export default function Cinema({
                   />
                   إظهار الواجهات والأشجار التقديرية
                 </label>
+                {sources.inferred > 0 && (
+                  <label dir="rtl">
+                    <input
+                      type="checkbox"
+                      checked={includeEstimates}
+                      onChange={(e) => {
+                        lens.current.estimates = e.target.checked;
+                        lens.current.update++;
+                        setIncludeEstimates(e.target.checked);
+                      }}
+                    />
+                    إظهار المباني المستخرجة آليًا من الصور
+                  </label>
+                )}
                 <a href="https://openfreemap.org/">OpenFreeMap</a> ·{" "}
                 <a href="https://openmaptiles.org/">© OpenMapTiles</a> ·{" "}
                 <a href="https://www.openstreetmap.org/copyright">
                   © OpenStreetMap contributors
+                </a>
+                <br />
+                <a href="https://docs.overturemaps.org/attribution/">
+                  Overture Maps Foundation · Microsoft ML Buildings
+                </a>{" "}
+                ·{" "}
+                <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+                  ODbL
                 </a>
                 <br />
                 <a href="https://registry.opendata.aws/terrain-tiles/">
