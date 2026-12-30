@@ -22,7 +22,7 @@ function LoginForm() {
     setLoading(true);
     try {
       await login(email, password);
-      const next = searchParams?.get('redirect') || '/'; router.push(/^\/[a-z0-9/-]+$/i.test(next) ? next : '/');
+      const next = searchParams?.get('redirect') || '/'; router.push(/^\/(?:add|profile)(?:\?[a-z0-9.=&-]+)?$/i.test(next) ? next : '/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {

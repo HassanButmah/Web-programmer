@@ -1,107 +1,401 @@
-'use client';
-
-import { useRef, useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { api } from '@/lib/api';
-import type { City, Story } from '@/lib/types';
-import CityPanel from '@/components/map/CityPanel';
-
-const PalestineMap = dynamic(() => import('@/components/map/PalestineMap'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-balad-night">
-      <div className="animate-pulse text-balad-accent">Loading map...</div>
-    </div>
-  ),
-});
-
-export default function HomePage() {
-  const [query,setQuery]=useState('');
-  const [failed,setFailed]=useState(false);
-  const active=useRef('');
-  const router = useRouter();
-  const [cities, setCities] = useState<City[]>([]);
-  const [selectedCity, setSelectedCity] = useState<City | null>(null);
-  const [panelStories, setPanelStories] = useState<Story[]>([]);
-  const [galleryImages, setGalleryImages] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-
+"use client";
+import { useState, useEffect, useMemo, useRef } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { api } from "@/lib/api";
+import type { Point } from "@/components/map/Flight";
+import cities from "../cities.json";
+const Flight = dynamic(() => import("@/components/map/Flight"), { ssr: false });
+const regions: Point[] = cities.map((c) => ({
+  ar: c.nameAr,
+  en: c.name,
+  lat: c.latitude,
+  lon: c.longitude,
+  kind: "region",
+  osm: c.name,
+  region: c.name,
+}));
+const featured = [
+  "بيت لحم",
+  "بتير",
+  "حوسان",
+  "الولجة",
+  "نحالين",
+  "القدس",
+  "الخليل",
+  "غزة",
+  "نابلس",
+  "رام الله",
+  "مدرّجات بتير",
+  "كنيسة المهد",
+];
+const score = (p: Point) =>
+  featured.indexOf(p.ar) < 0 ? 99 : featured.indexOf(p.ar);
+const sort = (a: Point, b: Point) =>
+  score(a) - score(b) ||
+  Number(!a.ar) - Number(!b.ar) ||
+  (a.ar || a.en).localeCompare(b.ar || b.en, "ar");
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[\s'’\-\u064b-\u065f]/g, "");
+const names: Record<string, string> = {
+  spring: "عين ماء",
+  park: "منتزه",
+  christian: "موقع ديني",
+  muslim: "موقع ديني",
+  museum: "متحف",
+  viewpoint: "مطلّ",
+  ruins: "آثار",
+  peak: "قمة",
+  archaeological_site: "موقع أثري",
+  garden: "حديقة",
+  heritage: "تراث عالمي",
+  castle: "قلعة",
+  monument: "نصب تذكاري",
+  nature_reserve: "محمية",
+  beach: "شاطئ",
+};
+function label(p: Point) {
+  return p.ar || p.en;
+}
+type Data = { towns: Point[]; sites: Point[] };
+export default function Home() {
+  const [data, setData] = useState<Data>({ towns: [], sites: [] }),
+    [ids, setIds] = useState<Record<string, string>>({});
+  const [error, setError] = useState(false),
+    [selected, setSelected] = useState(""),
+    [query, setQuery] = useState(""),
+    [landmarks, setLandmarks] = useState(false),
+    [orbit, setOrbit] = useState(false),
+    [tour, setTour] = useState(-1),
+    [mini, setMini] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const read = () => {
+      setSelected(decodeURIComponent(location.hash.slice(1)));
+      setLandmarks(false);
+      setQuery("");
+      setTour(-1);
+      setOrbit(false);
+    };
+    read();
+    window.addEventListener("popstate", read);
+    fetch("/atlas.json")
+      .then((r) => r.json())
+      .then(setData)
+      .catch(() => setError(true));
     api.cities
       .list()
-      .then(({ cities: c }) => setCities(c))
-      .catch(()=>setFailed(true))
-      .finally(() => setLoading(false));
+      .then(({ cities }) =>
+        setIds(Object.fromEntries(cities.map((c) => [c.name, c.id]))),
+      )
+      .catch(() => setError(true));
+    return () => window.removeEventListener("popstate", read);
   }, []);
-
-  const handleCityClick = useCallback(async (city: City) => {
-    active.current=city.id;
-    setQuery('');setGalleryImages([]);setPanelStories([]);
-    setSelectedCity(city);
-    try {
-      const data = await api.cities.get(city.id);
-      if(active.current!==city.id)return;
-      setPanelStories(data.recentStories);
-      setGalleryImages(data.galleryImages);
-      setSelectedCity(data.city);
-    } catch {
-      if(active.current===city.id)setPanelStories([]);
+  const all = useMemo(() => [...regions, ...data.towns, ...data.sites], [data]);
+  const target = all.find((p) => p.osm === selected) || null;
+  const region = regions.find((p) => p.en === target?.region);
+  const town =
+    target?.kind === "place"
+      ? target
+      : data.towns.find((p) => p.osm === target?.near);
+  const site = target && target !== region && target !== town ? target : null;
+  const towns = useMemo(
+    () => data.towns.filter((p) => p.region === region?.en).sort(sort),
+    [data, region],
+  );
+  const sites = useMemo(
+    () =>
+      data.sites
+        .filter(
+          (p) => p.region === region?.en && (!town || p.near === town.osm),
+        )
+        .sort(sort),
+    [data, region, town],
+  );
+  const rows = useMemo(() => {
+    const group = !region
+      ? [...regions].sort(sort)
+      : town || landmarks
+        ? sites
+        : towns;
+    const key = normalize(query);
+    if (!key) return group;
+    return (region ? group : all)
+      .filter((p) => normalize(p.ar + " " + p.en).includes(key))
+      .sort(
+        (a, b) =>
+          Number(normalize(label(b)) === key) -
+            Number(normalize(label(a)) === key) || sort(a, b),
+      );
+  }, [region, landmarks, town, sites, towns, all, query]);
+  const markers = useMemo(
+    () => [
+      ...(target ? [target] : []),
+      ...rows.filter((p) => p !== target).slice(0, 65),
+    ],
+    [target, rows],
+  );
+  const cityId = region && ids[region.en];
+  function visit(p?: Point, auto = false) {
+    const key = p?.osm || "";
+    if (!auto) {
+      setTour(-1);
+      setOrbit(false);
     }
-  }, []);
-
-  const handleClose = () => {active.current='';setSelectedCity(null)};
-
-  const handleAddMemory = () => {
-    if (selectedCity) {
-      router.push(`/add?cityId=${selectedCity.id}`);
-    }
+    setQuery("");
+    setSelected(key);
+    setLandmarks(false);
+    setMini(false);
+    const url = "/" + (key ? "#" + encodeURIComponent(key) : "");
+    if (auto) history.replaceState(null, "", url);
+    else if (key !== selected) history.pushState(null, "", url);
+  }
+  const route = useMemo(
+    () =>
+      [
+        "Bethlehem",
+        "بتير",
+        "مدرّجات بتير",
+        "حوسان",
+        "عين الهوية",
+        "الولجة",
+        "نحالين",
+        "كنيسة المهد",
+      ]
+        .map((n) =>
+          all.find(
+            (p) => p.region === "Bethlehem" && (p.osm === n || p.ar === n),
+          ),
+        )
+        .filter((p): p is Point => !!p),
+    [all],
+  );
+  useEffect(() => {
+    if (tour < 0) return;
+    const timer = setTimeout(() => {
+      if (tour + 1 >= route.length) {
+        setTour(-1);
+        setOrbit(false);
+        return;
+      }
+      visit(route[tour + 1], true);
+      setTour(tour + 1);
+    }, 6900);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tour, route]);
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+  }, [selected, landmarks, query]);
+  const stop = () => {
+    setOrbit(false);
+    setTour(-1);
   };
-
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden">
-      <PalestineMap
-        cities={cities}
-        selectedCityId={selectedCity?.id}
-        onCityClick={handleCityClick}
-        className="absolute inset-0"
+    <div
+      className={
+        "journey " + (mini ? "compact " : "") + (tour >= 0 ? "playing" : "")
+      }
+    >
+      <Flight
+        target={target}
+        markers={markers}
+        onSelect={(p) => visit(p)}
+        orbit={orbit}
+        onStop={stop}
       />
-
-      <header className={selectedCity?'atlas viewing':'atlas'}>
-        <div className="signature"><svg width="36" height="42" viewBox="0 0 36 42" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 39V19Q3 8 18 2Q33 8 33 19V39ZM9 39V20Q9 12 18 8Q27 12 27 20V39M3 30L15 21L33 34M3 37L22 25L33 31"/><circle cx="19" cy="17" r="2"/></svg><span>Balad<em>Verse</em></span></div>
-        <div className="caption">PALESTINE　 /　 فلسطين</div>
-        <h1>Every city has<br/>a <i>story.</i></h1>
-        <p>Find a place you remember, or discover it through someone else’s eyes.</p>
-        <form onSubmit={e=>{e.preventDefault();const c=cities.find(c=>query.trim()&&[c.name,c.nameAr].some(x=>x?.toLowerCase().includes(query.trim().toLowerCase())));if(c)handleCityClick(c)}}>
-        <input aria-label="Find a city" type="search" dir="auto" placeholder="Find a city · ابحث عن مدينة" value={query} onChange={e=>setQuery(e.target.value)}/>
-        {query.trim() && <div className="matches">{cities.filter(c=>[c.name,c.nameAr].some(x=>x?.toLowerCase().includes(query.trim().toLowerCase()))).map(c=><button type="button" key={c.id} onClick={()=>handleCityClick(c)}>{c.name}<span>{c.nameAr}</span></button>)}<small>No matching city</small></div>}
-        </form>
-        {failed?<button onClick={()=>location.reload()}>Couldn’t load cities · Retry</button>:<div className="places">{['Hebron','Jerusalem','Jaffa'].map(name=>cities.find(c=>c.name===name)).map(c=>c&&<button key={c.id} onClick={()=>handleCityClick(c)}>{c.name}</button>)}</div>}
-        <Link href="/explore">Explore {cities.length||''} cities　↗</Link>
-      </header>
-      {loading && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-balad-night/50">
-          <div className="glass-card px-6 py-4 text-balad-accent animate-pulse">
-            Loading cities...
-          </div>
+      <section className="explorer" dir="rtl" aria-label="دليل الأماكن">
+        <div className="mast">
+          <button onClick={() => visit()} className="signature" dir="ltr">
+            <svg
+              width="27"
+              height="32"
+              viewBox="0 0 36 42"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M3 39V19Q3 8 18 2Q33 8 33 19V39ZM9 39V20Q9 12 18 8Q27 12 27 20V39M3 30L15 21L33 34M3 37L22 25L33 31" />
+              <circle cx="19" cy="17" r="2" />
+            </svg>
+            <span>
+              Balad<em>Verse</em>
+            </span>
+          </button>
+          <button className="fold" onClick={() => setMini(!mini)}>
+            {mini ? "إظهار الدليل" : "إخفاء الدليل"}
+          </button>
         </div>
-      )}
-
-      {selectedCity && (
-        <>
-          <div
-            className="fixed inset-0 z-30 bg-black/40 md:hidden"
-            onClick={handleClose}
+        {target && (
+          <div className="crumb">
+            <button onClick={() => visit()}>فلسطين</button>
+            {region && (
+              <button onClick={() => visit(region)}>‹　{region.ar}</button>
+            )}
+            {town && <button onClick={() => visit(town)}>‹　{town.ar}</button>}
+          </div>
+        )}
+        <h1 dir="auto" key={selected}>
+          {target ? label(target) : "فلسطين من فوق"}
+        </h1>
+        <div className="meta">
+          {!target
+            ? "اختر منطقة، ثم قرية أو معلمًا لبدء الرحلة."
+            : site
+              ? (names[site.kind] || "معلم") +
+                " · " +
+                site.lat.toFixed(4) +
+                "، " +
+                site.lon.toFixed(4)
+              : town
+                ? sites.length + " معالم مسجّلة في المنطقة"
+                : towns.length + " تجمعًا  ·  " + sites.length + " معلمًا"}
+        </div>
+        {site?.kind === "heritage" && (
+          <p className="heritage">
+            تمتد مدرّجات الحجر بين وديان بتير، وتروي قنوات الينابيع بعض حقولها.{" "}
+            <a
+              href="https://whc.unesco.org/en/list/1492/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              اليونسكو ↗
+            </a>
+          </p>
+        )}
+        {region && !town && (
+          <div className="switcher">
+            <button
+              aria-pressed={!landmarks}
+              onClick={() => {
+                setLandmarks(false);
+                setQuery("");
+              }}
+            >
+              القرى والبلدات
+            </button>
+            <button
+              aria-pressed={landmarks}
+              onClick={() => {
+                setLandmarks(true);
+                setQuery("");
+              }}
+            >
+              المعالم
+            </button>
+          </div>
+        )}
+        {!site && (
+          <input
+            type="search"
+            dir="auto"
+            aria-label="البحث"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              region ? "ابحث في القائمة…" : "ابحث عن مدينة، قرية أو معلم…"
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && rows[0]) visit(rows[0]);
+            }}
           />
-          <CityPanel
-            city={selectedCity}
-            stories={panelStories}
-            galleryImages={galleryImages}
-            onClose={handleClose}
-            onAddMemory={handleAddMemory}
-          />
-        </>
+        )}
+        {site && (
+          <button className="back" onClick={() => visit(town || region)}>
+            → العودة إلى {town?.ar || region?.ar}
+          </button>
+        )}
+        <div className="directory" ref={list}>
+          {rows.slice(0, query ? 100 : rows.length).map((p) => (
+            <button
+              key={p.osm}
+              onClick={() => visit(p)}
+              className={p === target ? "here" : ""}
+            >
+              <span dir="auto">{label(p)}</span>
+              <small dir="auto">
+                {!region && p.kind !== "region"
+                  ? regions.find((r) => r.en === p.region)?.ar
+                  : p.kind === "region" || p.kind === "place"
+                    ? p.en
+                    : names[p.kind] || "معلم"}
+              </small>
+              <b>↖</b>
+            </button>
+          ))}
+          {!rows.length && (
+            <p>
+              {error
+                ? "تعذّر التحميل. حدّث الصفحة للمحاولة من جديد."
+                : query
+                  ? "لا نتائج، جرّب اسمًا آخر."
+                  : !data.towns.length
+                    ? "جارٍ التحميل…"
+                    : "لا توجد معالم مسجّلة هنا بعد."}
+            </p>
+          )}
+        </div>
+        <div className="tools">
+          {(!region || (region.en === "Bethlehem" && !town)) &&
+            route.length === 8 && (
+              <button
+                className="play"
+                onClick={() => {
+                  visit(route[0]);
+                  setTour(0);
+                  setOrbit(true);
+                }}
+              >
+                ▶　جولة بيت لحم
+              </button>
+            )}
+          {cityId && (
+            <>
+              <Link href={"/cities/" + cityId}>القصص</Link>
+              <Link
+                href={
+                  "/add?cityId=" +
+                  cityId +
+                  "&lat=" +
+                  target?.lat +
+                  "&lng=" +
+                  target?.lon
+                }
+              >
+                ＋ ذكرى
+              </Link>
+            </>
+          )}
+          {!region && <Link href="/login">دخول</Link>}
+        </div>
+        <div className="credit" dir="ltr">
+          <a href="https://www.arcgis.com/home/item.html?id=409614954a094c43ab5074ffa37bee3d">
+            PCBS
+          </a>{" "}
+          ·{" "}
+          <a href="https://www.openstreetmap.org/copyright">
+            © OpenStreetMap contributors
+          </a>{" "}
+          ·{" "}
+          <a href="/atlas.json" download>
+            ODbL
+          </a>
+        </div>
+      </section>
+      {target && (
+        <div className="camera" dir="rtl">
+          <span>
+            {tour >= 0 ? tour + 1 + " / " + route.length + "　" : ""}
+            {label(target)}
+          </span>
+          <button onClick={() => (orbit ? stop() : setOrbit(true))}>
+            {orbit ? "■　إيقاف" : "↻　دوران"}
+          </button>
+          {tour >= 0 && <i key={tour} />}
+        </div>
       )}
     </div>
   );

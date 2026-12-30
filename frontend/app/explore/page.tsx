@@ -48,7 +48,7 @@ export default function ExplorePage() {
         <h2 className="font-display text-xl font-semibold mb-4">Most Active Areas</h2>
         <div className="space-y-2">
           {mostActive.map((city, i) => (
-            <Link key={city.id} href={`/cities/${city.id}`}>
+            <Link key={city.id} href={'/#'+encodeURIComponent(city.name)}>
               <GlassCard className="p-4 flex items-center justify-between hover:border-balad-accent/30 transition-colors mb-2">
                 <div className="flex items-center gap-4">
                   <span className="text-2xl font-bold text-balad-accent/60 w-8">
@@ -122,7 +122,7 @@ function CityExploreCard({
             {city.description || 'Discover stories from this city'}
           </p>
           <p className="text-balad-accent text-sm mt-3 font-medium">
-            {city.storyCount} stories →
+            Explore the area →
           </p>
         </GlassCard>
       </Link>

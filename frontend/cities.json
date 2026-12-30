@@ -103,5 +103,47 @@
     "latitude": 31.951,
     "longitude": 34.8882,
     "description": "Central plains city with deep roots."
+  },
+  {
+    "name": "Jabalia",
+    "nameAr": "جباليا",
+    "latitude": 31.52821,
+    "longitude": 34.48317
+  },
+  {
+    "name": "Khan Yunis",
+    "nameAr": "خان يونس",
+    "latitude": 31.34018,
+    "longitude": 34.30627
+  },
+  {
+    "name": "Deir al-Balah",
+    "nameAr": "دير البلح",
+    "latitude": 31.41835,
+    "longitude": 34.35025
+  },
+  {
+    "name": "Rafah",
+    "nameAr": "رفح",
+    "latitude": 31.29722,
+    "longitude": 34.24357
+  },
+  {
+    "name": "Qalqilya",
+    "nameAr": "قلقيلية",
+    "latitude": 32.18813,
+    "longitude": 34.96792
+  },
+  {
+    "name": "Tubas",
+    "nameAr": "طوباس",
+    "latitude": 32.32105,
+    "longitude": 35.36891
+  },
+  {
+    "name": "Salfit",
+    "nameAr": "سلفيت",
+    "latitude": 32.08516,
+    "longitude": 35.18154
   }
 ]

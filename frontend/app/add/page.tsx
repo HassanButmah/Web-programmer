@@ -32,7 +32,7 @@ function AddMemoryForm() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push('/login?redirect=/add');
+      router.push('/login?redirect='+encodeURIComponent('/add'+window.location.search));
     }
   }, [user, authLoading, router]);
 
@@ -43,8 +43,9 @@ function AddMemoryForm() {
       if (preselect) {
         const city = c.find((x) => x.id === preselect);
         if (city) {
-          setLat(city.latitude);
-          setLng(city.longitude);
+          const latParam = Number(searchParams?.get('lat')),lngParam=Number(searchParams?.get('lng'));
+          setLat(latParam>=29&&latParam<=34?latParam:city.latitude);
+          setLng(lngParam>=34&&lngParam<=36?lngParam:city.longitude);
         }
       }
     });

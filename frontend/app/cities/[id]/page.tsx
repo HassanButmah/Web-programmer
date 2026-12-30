@@ -82,7 +82,7 @@ export default function CityPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-3xl font-bold">{city.name}</h1>
+                <a className="text-balad-sand" href={'/#'+encodeURIComponent(city.name)}>Explore villages & landmarks ↗</a><h1 className="font-display text-3xl font-bold">{city.name}</h1>
                 {city.trending && (
                   <span className="text-sm bg-balad-gold/20 text-balad-gold px-2 py-0.5 rounded-full">
                     🔥 Trending

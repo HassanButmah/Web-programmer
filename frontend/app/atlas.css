@@ -1,31 +1,73 @@
-:root{--font-display:Georgia,serif;--font-body:"Segoe UI",Arial,sans-serif}
-body{background-color:#081713;background-image:radial-gradient(ellipse at 35% 0,#16362e,transparent 75%)}
-body .glass-card,body .glass-panel,.atlas{background:rgba(14,33,29,.94);border:1px solid #d5e4c826;backdrop-filter:blur(18px);box-shadow:0 18px 56px #0003}
-body .text-balad-accent{color:#87d5b2}body .text-gray-500{color:#a6b6af}
-body .bg-balad-accent{background-color:#206849}
-body .leaflet-container{background:#10221e}
-.leaflet-tile-pane{filter:sepia(.45) hue-rotate(105deg) brightness(1.38)}
-.atlas{position:absolute;z-index:12;left:172px;top:50%;transform:translateY(-50%);color:#f9f1de;border-radius:28px;padding:32px;width:324px}
-.signature,.places,.matches button{display:flex;align-items:center;gap:10px}
-.signature{font: bold 26px Georgia;letter-spacing:-1px}
-.signature em,.signature svg,.atlas i,.atlas a{color:#efc27e}
-.caption{font-size:11px;letter-spacing:2px;margin:32px 0 12px;color:#a7c9b7}
-.atlas h1{font:normal 46px/1.03 Georgia;letter-spacing:-2px}
-.atlas p{color:#bacbc2;font-size:15px;margin:16px 0 24px;line-height:1.55}
-.atlas form{position:relative}
-.atlas input{background:#07161299;border:1px solid #a5bea850;width:100%;border-radius:14px;padding:13px 14px;font-size:16px}
-.atlas input:focus{outline:2px solid #d7ae6b}
-.places{margin:12px 0 24px;gap:6px}
-.places button{font-size:13px;background:#abc8a914;padding:6px 10px;border-radius:16px}
-.places button:hover,.matches button:hover{background:#34654f}
-.matches{position:absolute;top:105%;left:0;right:0;padding:8px;background:#172f27;border:1px solid #ffffff28;border-radius:16px;max-height:185px;overflow:auto;box-shadow:0 16px 32px #0006;z-index:4}
-.matches button{width:100%;padding:8px;justify-content:space-between;border-radius:8px}
-.matches button~small{display:none}
-.atlas a{font-size:14px;font-weight:600}
-.pin{display:block;margin:3px;width:14px;height:14px;border:2px solid #f7e7bd;background:#db8653;border-radius:50%;box-shadow:0 0 0 5px #fbd48333,0 2px 10px black}
-.pin.chosen,.pin.hot,.city-marker-leaflet:hover .pin{transform:scale(1.4);background:#45b684}
-body .leaflet-tooltip{background:#f9edce;border:none;color:#172a20;font-weight:600;padding:6px 10px;border-radius:8px}
-@media(min-width:768px){main>div.md\:pl-24{padding-left:160px}}
-@media(max-width:999px),(max-height:600px){.atlas{left:164px;top:16px;transform:none;padding:14px 16px;width:300px;border-radius:20px}.atlas :is(p,.caption,h1){display:none}.signature{font-size:23px;margin-bottom:10px}.signature svg{height:28px;width:24px}.places{margin:8px 0 0}.atlas a{position:absolute;top:20px;right:16px;font-size:12px}.atlas.viewing{display:none}}
-@media(max-width:767px){.atlas{left:12px;right:12px;top:12px;width:auto}.leaflet-bottom{bottom:68px!important}.leaflet-control-attribution{font-size:10px!important}nav.glass-panel{padding-bottom:env(safe-area-inset-bottom)}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+:root {
+  --font-display: Georgia, serif;
+  --font-body: "Segoe UI", Arial, sans-serif;
+}
+body {
+  background-color: #081713;
+  background-image: radial-gradient(ellipse at 35% 0, #16362e, transparent 75%);
+}
+body .glass-card,
+body .glass-panel {
+  background: rgba(14, 33, 29, 0.94);
+  border: 1px solid #d5e4c826;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 56px #0003;
+}
+body .text-balad-accent {
+  color: #87d5b2;
+}
+body .text-gray-500 {
+  color: #a6b6af;
+}
+body .bg-balad-accent {
+  background-color: #206849;
+}
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: bold 25px Georgia;
+  letter-spacing: -1px;
+}
+.signature em,
+.signature svg {
+  color: #efc27e;
+}
+.pin {
+  display: block;
+  margin: 3px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #f7e7bd;
+  background: #db8653;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #fbd48333,
+    0 2px 10px black;
+}
+.pin.chosen,
+.pin.hot,
+.city-marker-leaflet:hover .pin {
+  transform: scale(1.4);
+  background: #45b684;
+}
+body .leaflet-tooltip {
+  background: #f9edce;
+  border: none;
+  color: #172a20;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+@media (min-width: 768px) {
+  main > div.md\:pl-24 {
+    padding-left: 160px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

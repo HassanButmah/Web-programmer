@@ -1,0 +1,425 @@
+.journey {
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  background: #c3d3bd;
+  color: #fff8e9;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+.journey .maplibregl-ctrl-top-left {
+  top: 16px;
+  left: 16px;
+}
+.journey .maplibregl-ctrl-bottom-left {
+  bottom: 12px;
+  left: 16px;
+}
+.journey .maplibregl-ctrl-group {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.journey .maplibregl-ctrl-group button {
+  width: 38px;
+  height: 38px;
+}
+.explorer,
+.camera {
+  position: absolute;
+  z-index: 4;
+  background: linear-gradient(150deg, #123c32f7, #0a231ff7);
+  box-shadow: 0 20px 72px #14271442;
+  border: 1px solid #fff3;
+  backdrop-filter: blur(18px);
+}
+.explorer {
+  width: 360px;
+  top: 22px;
+  right: 22px;
+  bottom: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  gap: 12px;
+  overflow: hidden;
+}
+.mast,
+.crumb,
+.camera,
+.switcher,
+.tools,
+.directory button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mast {
+  justify-content: space-between;
+  direction: ltr;
+  flex-shrink: 0;
+}
+.fold,
+.crumb,
+.meta,
+.directory small {
+  font-size: 13px;
+  color: #b7d4c5;
+}
+.crumb {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.crumb button:hover,
+.fold:hover,
+.back,
+.credit a:hover,
+.heritage a {
+  color: #ffc784;
+}
+.explorer h1 {
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 700;
+  line-height: 1.3;
+  animation: arrive 0.4s both;
+  overflow-wrap: anywhere;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(6px);
+    opacity: 0.25;
+  }
+}
+.meta {
+  margin-top: -6px;
+}
+.explorer input,
+.switcher {
+  width: 100%;
+  border-radius: 14px;
+  background: #041f1a9e;
+  border: 1px solid #a5bea854;
+}
+.explorer input {
+  padding: 10px 14px;
+  font-size: 16px;
+  color: #fff;
+}
+.explorer input::placeholder {
+  color: #b1c8bb;
+}
+.switcher {
+  padding: 4px;
+  gap: 4px;
+}
+.switcher button {
+  flex: 1;
+  border-radius: 10px;
+  padding: 7px 0;
+  color: #c8d5ce;
+  font-size: 14px;
+}
+.switcher [aria-pressed="true"] {
+  color: #fff;
+  background: #356351;
+}
+.directory {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #648a7c transparent;
+  overscroll-behavior: contain;
+}
+.directory button {
+  width: 100%;
+  border-bottom: 1px solid #ffffff19;
+  padding: 13px 10px;
+  transition: background 0.15s;
+  text-align: start;
+}
+.directory button:hover,
+.directory button.here {
+  background: #ffffff13;
+  border-radius: 12px;
+}
+.directory span {
+  font-size: 16px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.directory small {
+  max-width: 40%;
+}
+.directory b {
+  color: #eec286;
+  font-weight: 400;
+}
+.directory p,
+.heritage {
+  padding: 8px;
+  font-size: 14px;
+  color: #dfebde;
+}
+.tools {
+  justify-content: space-around;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.tools a {
+  padding: 8px 4px;
+  color: #e7f0e7;
+}
+.play,
+.camera button {
+  background: #f4c88a;
+  color: #113528;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+.credit {
+  font-size: 11px;
+  text-align: center;
+  color: #bad2c2;
+}
+.camera {
+  bottom: 32px;
+  left: calc(50% - 106px);
+  transform: translateX(-50%);
+  padding: 7px 18px 7px 7px;
+  max-width: 42%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.camera span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.camera button {
+  white-space: nowrap;
+}
+.camera i {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  right: 0;
+  background: #ffcb8e;
+  animation: progress 6.9s linear both;
+}
+@keyframes progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.playing .explorer {
+  display: none;
+}
+.playing .camera {
+  left: 50%;
+}
+.compact .explorer {
+  bottom: auto;
+  padding: 16px 20px;
+  width: 285px;
+}
+.compact .explorer > :not(.mast) {
+  display: none;
+}
+.geoPin {
+  height: 28px;
+  width: 28px;
+  display: grid;
+  place-items: center;
+}
+.geoPin:before {
+  content: "";
+  background: #953c24;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #fffbee;
+  border-radius: 50% 50% 50% 3px;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px #28170e6b;
+}
+.geoPin span {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  background: #15382e;
+  color: #fff7df;
+  font-size: 13px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  box-shadow: 0 2px 7px #0003;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.geoPin:hover,
+.geoPin:focus,
+.geoPin.focusPin {
+  z-index: 3;
+}
+.geoPin:hover span,
+.geoPin:focus span,
+.geoPin.named span {
+  display: block;
+}
+.geoPin.focusPin:before {
+  background: #103e34;
+  width: 23px;
+  height: 23px;
+  border-color: #f3c484;
+}
+.journey :focus-visible {
+  outline: 2px solid #ecb76a;
+  outline-offset: -2px;
+}
+@media (min-width: 800px) {
+  body:has(.journey) nav.glass-card {
+    max-width: 140px;
+  }
+  .journey.playing ~ nav,
+  body:has(.playing) nav {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  .scene {
+    bottom: 49%;
+  }
+  .playing .scene,
+  .compact .scene {
+    bottom: 68px;
+  }
+  .explorer {
+    inset: auto 6px 68px 6px;
+    width: auto;
+    height: calc(49% - 64px);
+    padding: 12px 16px;
+    gap: 7px;
+    border-radius: 20px;
+  }
+  .explorer .signature {
+    margin: 0;
+    font-size: 20px;
+  }
+  .signature svg {
+    width: 22px;
+    height: 25px;
+  }
+  .explorer h1 {
+    font-size: 21px;
+  }
+  .explorer .meta {
+    font-size: 12px;
+  }
+  .credit {
+    display: none;
+  }
+  .directory button {
+    padding: 10px;
+  }
+  .explorer input {
+    padding: 8px 10px;
+  }
+  .tools {
+    font-size: 13px;
+  }
+  .tools > * {
+    padding: 7px 12px;
+  }
+  .explorer .crumb {
+    position: absolute;
+    top: 13px;
+    right: 14px;
+    left: 78px;
+    overflow: hidden;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+  }
+  .explorer:has(.crumb) .signature {
+    visibility: hidden;
+  }
+  .camera,
+  .playing .camera {
+    top: 12px;
+    left: 50%;
+    bottom: auto;
+    max-width: 67%;
+    font-size: 13px;
+    white-space: nowrap;
+    padding: 5px 12px 5px 5px;
+  }
+  .camera button {
+    padding: 7px 10px;
+  }
+  .compact .explorer {
+    height: auto;
+    width: auto;
+  }
+  .compact .explorer .signature {
+    visibility: visible;
+  }
+  .journey .maplibregl-ctrl-top-left {
+    top: 0;
+    left: 0;
+  }
+  .journey .maplibregl-ctrl-bottom-left {
+    bottom: 0;
+    left: 0;
+  }
+  .journey .maplibregl-ctrl-group button {
+    width: 30px;
+    height: 30px;
+  }
+  .heritage {
+    padding: 0;
+    font-size: 12px;
+  }
+  .explorer:has(.back) .directory {
+    display: none;
+  }
+  .explorer:has(.back) {
+    overflow: auto;
+  }
+}
+@media (max-height: 760px) and (max-width: 799px) {
+  .explorer {
+    height: calc(56% - 62px);
+  }
+  .scene {
+    bottom: 56%;
+  }
+  .meta {
+    display: none;
+  }
+  .explorer:has(.crumb) h1 {
+    display: none;
+  }
+  .explorer:has(.back) h1 {
+    display: block;
+  }
+}
+@media (max-height: 550px) {
+  .explorer {
+    overflow: auto;
+  }
+  .directory {
+    min-height: 130px;
+  }
+  .explorer .mast {
+    position: sticky;
+    top: 0;
+    background: #14382f;
+    z-index: 1;
+  }
+}
