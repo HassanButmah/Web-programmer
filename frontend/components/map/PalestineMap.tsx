@@ -19,6 +19,7 @@ interface PalestineMapProps {
   onCityClick?: (city: City) => void;
   onMapClick?: (lng: number, lat: number) => void;
   pickMode?: boolean;
+  picked?:[number,number];
   heatmapData?: { latitude: number; longitude: number; intensity: number }[];
   className?: string;
 }
@@ -29,6 +30,7 @@ export default function PalestineMap({
   onCityClick,
   onMapClick,
   pickMode = false,
+  picked,
   heatmapData,
   className = '',
 }: PalestineMapProps) {
@@ -38,6 +40,7 @@ export default function PalestineMap({
   const heatLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
 
+  const pickedLat=picked?.[0],pickedLng=picked?.[1];
   const clearMarkers = useCallback(() => {
     markersLayerRef.current?.clearLayers();
   }, []);
@@ -52,7 +55,6 @@ export default function PalestineMap({
     });
 
     L.control.zoom({position:'bottomright'}).addTo(map);
-    if(!pickMode && !heatmapData) map.fitBounds([[31.30,34.26],[33.03,35.55]],{paddingTopLeft:window.innerWidth>=1000?[450,60]:[30,195],paddingBottomRight:[40,100],maxZoom:9});
     L.tileLayer(TILE_URL, {
       attribution: TILE_ATTRIBUTION,
       maxZoom: 19,
@@ -101,6 +103,15 @@ export default function PalestineMap({
       pickMarkerRef.current = null;
     }
   }, [pickMode, onMapClick]);
+
+  useEffect(()=>{
+    const map=mapRef.current;
+    if(!map||!pickMode||pickedLat==null||pickedLng==null)return;
+    const pos:[number,number]=[pickedLat,pickedLng];
+    if(!pickMarkerRef.current) pickMarkerRef.current=L.marker(pos,{icon:L.divIcon({className:'',html:'<span class="pin chosen"></span>',iconSize:[20,20]})}).addTo(map);
+    pickMarkerRef.current.setLatLng(pos);
+    if(!map.getBounds().contains(pos)||map.getZoom()<12)map.setView(pos,15);
+  },[pickMode,pickedLat,pickedLng]);
 
   useEffect(() => {
     const layer = heatLayerRef.current;

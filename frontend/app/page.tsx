@@ -74,7 +74,11 @@ export default function Home() {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const read = () => {
-      setSelected(decodeURIComponent(location.hash.slice(1)));
+      try {
+        setSelected(decodeURIComponent(location.hash.slice(1)));
+      } catch {
+        setSelected("");
+      }
       setLandmarks(false);
       setQuery("");
       setTour(-1);
@@ -153,7 +157,7 @@ export default function Home() {
     if (auto) history.replaceState(null, "", url);
     else if (key !== selected) history.pushState(null, "", url);
   }
-  const route = useMemo(
+  const bethlehem = useMemo(
     () =>
       [
         "Bethlehem",
@@ -173,6 +177,44 @@ export default function Home() {
         .filter((p): p is Point => !!p),
     [all],
   );
+  const route = useMemo(() => {
+    if (!region || region.en === "Bethlehem") return bethlehem;
+    const route: Point[] = [region];
+    const places = data.sites.filter((x) => x.region === region.en);
+    const featured = towns
+      .filter((p) => places.some((s) => s.near === p.osm))
+      .sort(
+        (a, b) =>
+          Math.hypot(region.lat - a.lat, region.lon - a.lon) -
+          Math.hypot(region.lat - b.lat, region.lon - b.lon),
+      );
+    for (const t of featured.slice(0, 3)) {
+      const choices = places.filter((p) => p.near === t.osm);
+      const best =
+        choices.find(
+          (p) =>
+            p.ar &&
+            /museum|historic|archaeological|castle|monument|spring|viewpoint/.test(
+              p.kind,
+            ),
+        ) ||
+        choices.find((p) => p.ar) ||
+        choices[0];
+      route.push(t, best);
+    }
+    return route;
+  }, [region, bethlehem, towns, data]);
+  useEffect(() => {
+    if (
+      bethlehem.length === 8 &&
+      new URLSearchParams(location.search).get("tour") === "Bethlehem"
+    ) {
+      visit(bethlehem[0], true);
+      setTour(0);
+      setOrbit(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bethlehem]);
   useEffect(() => {
     if (tour < 0) return;
     const timer = setTimeout(() => {
@@ -339,19 +381,18 @@ export default function Home() {
           )}
         </div>
         <div className="tools">
-          {(!region || (region.en === "Bethlehem" && !town)) &&
-            route.length === 8 && (
-              <button
-                className="play"
-                onClick={() => {
-                  visit(route[0]);
-                  setTour(0);
-                  setOrbit(true);
-                }}
-              >
-                ▶　جولة بيت لحم
-              </button>
-            )}
+          {!town && route.length > 1 && (
+            <button
+              className="play"
+              onClick={() => {
+                visit(route[0]);
+                setTour(0);
+                setOrbit(true);
+              }}
+            >
+              ▶　جولة {region?.ar || "بيت لحم"}
+            </button>
+          )}
           {cityId && (
             <>
               <Link href={"/cities/" + cityId}>القصص</Link>

@@ -251,7 +251,8 @@
 .geoPin span {
   display: none;
   position: absolute;
-  bottom: 100%;
+  top: 0;
+  left: 100%;
   background: #15382e;
   color: #fff7df;
   font-size: 13px;
@@ -340,8 +341,8 @@
   .explorer .crumb {
     position: absolute;
     top: 13px;
-    right: 14px;
-    left: 78px;
+    right: 96px;
+    left: 14px;
     overflow: hidden;
     white-space: nowrap;
     flex-wrap: nowrap;
@@ -421,5 +422,40 @@
     top: 0;
     background: #14382f;
     z-index: 1;
+  }
+}
+
+.geoPin.named {
+  z-index: 2;
+}
+.geoPin.focusPin {
+  z-index: 5;
+}
+.geoPin.focusPin span {
+  left: 50%;
+  transform: translateX(-50%);
+  top: auto;
+  bottom: 100%;
+}
+.geoPin:focus-visible {
+  outline: 2px solid #efc27e;
+}
+@media (max-width: 799px) {
+  .explorer .crumb {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .explorer .crumb button {
+    flex-shrink: 0;
+  }
+  .explorer:has(.crumb) .mast {
+    position: static;
+  }
+  .journey .maplibregl-ctrl-attrib {
+    font-size: 10px;
+  }
+  .journey .maplibregl-ctrl-bottom-left {
+    left: 4px;
+    bottom: 2px;
   }
 }

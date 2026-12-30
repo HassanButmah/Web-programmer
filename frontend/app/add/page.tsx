@@ -191,7 +191,8 @@ function AddMemoryForm() {
           </p>
           <div className="h-56">
             <PalestineMap
-              cities={cities}
+              cities={[]}
+              picked={lat!=null&&lng!=null?[lat,lng]:undefined}
               pickMode
               onMapClick={handleMapClick}
               className="h-full"

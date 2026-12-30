@@ -96,7 +96,7 @@ export default function Flight({
     m.on("rotatestart", (e) => {
       if (e.originalEvent) stop.current();
     });
-    m.on("load", () => {
+    m.once("style.load", () => {
       if (!alive) return;
       clearTimeout(timer);
       for (const l of m.getStyle().layers) {
@@ -128,7 +128,21 @@ export default function Flight({
         maxzoom: 13,
         encoding: "terrarium",
       });
-      m.setTerrain({ source: "relief", exaggeration: 1.22 });
+      // Shading stays in the tile plane, so delayed DEM tiles never displace close-up views.
+      m.addLayer(
+        {
+          id: "hillshade",
+          type: "hillshade",
+          source: "relief",
+          minzoom: 8,
+          paint: {
+            "hillshade-exaggeration": 0.46,
+            "hillshade-shadow-color": "#426148",
+            "hillshade-highlight-color": "#fff2d2",
+          },
+        },
+        "building-3d",
+      );
       setReady(true);
     });
     return () => {
@@ -159,8 +173,10 @@ export default function Flight({
       : target.kind === "region"
         ? 11.25
         : target.kind === "place"
-          ? 15.25
-          : 17.2;
+          ? 15.3
+          : target.kind === "heritage"
+            ? 15.25
+            : 16.25;
     if (flat.current) {
       flat.current.flyTo([center[1], center[0]], Math.round(zoom + 1), {
         animate: !reduced,
@@ -176,7 +192,7 @@ export default function Flight({
       center,
       padding,
       zoom,
-      pitch: !target ? 12 : target.kind === "region" ? 42 : 62,
+      pitch: !target ? 12 : target.kind === "region" ? 42 : 57,
       bearing: !target
         ? 0
         : target.kind === "region"
@@ -238,6 +254,7 @@ export default function Flight({
       const el = document.createElement("button");
       el.className = "geoPin";
       el.title = p.ar || p.en;
+      el.setAttribute("aria-label", el.title);
       const label = document.createElement("span");
       label.textContent = p.ar || p.en;
       if (
