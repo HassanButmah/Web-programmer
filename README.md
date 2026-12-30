@@ -15,3 +15,11 @@ The Express API runs through pages/api. Photos are resized with Sharp and stored
 ## Atlas data
 
 The map uses MapLibre GL JS, OpenFreeMap Liberty with OpenMapTiles, Mapzen Terrain Tiles (AWS Open Data) and a CARTO fallback. The downloadable atlas in frontend/public/atlas.json combines locality names and approximate centers from PCBS Localities Palestine (ArcGIS item 409614954a094c43ab5074ffa37bee3d), OpenStreetMap contributors via Geofabrik, and the UNESCO World Heritage Centre's reference location for Battir area 1492-001. OpenStreetMap-derived data is offered under ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Landmarks use mapped nodes and approximate averages of way vertices. Places outside the available locality polygons are grouped by proximity to nearby centers. The atlas is for exploration, not surveying, access or navigation. Heights can be approximations.
+
+## Village flights and walks
+
+Use /?fly=1#p243 for Battir, /?fly=1#unesco1492 for its terraces or /?fly=1#Bethlehem for the city. The 2D/3D atlas, stories and /?tour=Bethlehem remain available. The optional Three.js scene requests public OpenFreeMap vector tiles, Mapzen terrain and EOX Sentinel-2 cloudless imagery in the browser. Ground imagery uses modified Copernicus Sentinel data from 2016 and 2017, via EOX IT Services GmbH (https://s2maps.eu, CC BY 4.0). It is resampled and tinted for display. Distant buildings may be omitted to limit memory use.
+
+This is an interpretive model. Road widths, heights, materials, facades and vegetation are estimates. The sources panel lets visitors turn off generated windows and trees. Flight follows a smoothed path. Walking is available only on suitable mapped lines. Drag the view to look around, use W/S or the arrow keys, or use the on-screen controls. These paths do not imply access or safe passage.
+
+The photo viewer uses the Wikimedia Commons API with per-image author, license and source links. It requests six curated Battir images or searches within 1.5 km elsewhere. Nearby images can show different sites and dates. The aerial and Street View links open Google Maps where coverage exists.

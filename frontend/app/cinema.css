@@ -1,0 +1,407 @@
+body:has(.cinema) nav {
+  display: none;
+}
+.cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(ellipse at 45% 60%, #345c4e, #071d1b);
+  color: #fff;
+  isolation: isolate;
+}
+.movie,
+.cinema:after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.cinema:after {
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(#122129ad, transparent 23%, transparent 71%, #061714db),
+    radial-gradient(ellipse at center, transparent 60%, #21160830);
+}
+.cinema header,
+.cinema footer {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+}
+.cinema header,
+.foot3,
+.movieButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.cinema header {
+  top: max(5%, env(safe-area-inset-top));
+  text-shadow: 0 2px 10px #0008;
+  z-index: 2;
+}
+.cinema h1 {
+  font-size: clamp(25px, 3.2vw, 48px);
+  font-weight: 650;
+  line-height: 1.35;
+  max-width: 64vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cinema small {
+  font: 600 12px Georgia;
+  letter-spacing: 1.5px;
+  direction: ltr;
+  display: block;
+  text-align: right;
+}
+.cinema button,
+.morePlaces,
+.foot3 details div {
+  padding: 10px 18px;
+  border: 1px solid #fff4;
+  border-radius: 32px;
+  background: #0e2621bd;
+  backdrop-filter: blur(14px);
+  font-size: 15px;
+  transition: background 0.15s;
+}
+.cinema button:hover,
+.movieButtons button:first-child,
+.air {
+  background: #f9d198;
+  color: #1b302b;
+}
+.cinema footer {
+  bottom: max(20px, env(safe-area-inset-bottom));
+  text-shadow: 0 2px 6px #0009;
+}
+.movieButtons {
+  justify-content: center;
+}
+.cinema input {
+  width: 100%;
+  accent-color: #efc27e;
+  cursor: pointer;
+  margin: 14px 0 2px;
+}
+.foot3 {
+  font-size: 12px;
+}
+.foot3 summary {
+  cursor: pointer;
+  white-space: nowrap;
+}
+.foot3 details div,
+.morePlaces {
+  position: absolute;
+  bottom: 112%;
+  border-radius: 16px;
+  background: #0b221def;
+  max-width: 420px;
+  padding: 16px;
+  line-height: 1.7;
+}
+.foot3 details div {
+  left: 0;
+}
+.foot3 a {
+  text-decoration: underline;
+}
+.morePlaces {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, 90vw);
+  max-height: 42dvh;
+  overflow: auto;
+}
+.morePlaces button {
+  display: block;
+  text-align: right;
+  background: none;
+  width: 100%;
+  border: none;
+}
+.wait3,
+.locator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.wait3 {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 86%;
+}
+.wait3 strong {
+  font-size: 32px;
+}
+.wait3 span {
+  width: 160px;
+  height: 3px;
+  background: linear-gradient(90deg, #eec18633, #efc27e, #eec18633);
+  background-size: 200%;
+  animation: glide 1.2s infinite linear;
+}
+@keyframes glide {
+  to {
+    background-position: 200%;
+  }
+}
+.locator {
+  opacity: 0;
+  transform: translate(-50%, -100%);
+  background: #0b221deb;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.locator:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  background: #fff;
+  height: 28px;
+  width: 1px;
+}
+.tools .air {
+  border-radius: 16px;
+  padding: 8px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tools:has(.air) {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 799px) {
+  .cinema button,
+  .tools .air {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .movieButtons {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .cinema footer {
+    left: 3%;
+    right: 3%;
+  }
+  .foot3 {
+    font-size: 11px;
+  }
+  .tools:has(.air) .play {
+    padding: 7px 8px;
+  }
+  .tools:has(.air) {
+    font-size: 12px;
+  }
+}
+
+.lensTools,
+.stride,
+.imageLine,
+.photoLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.lensTools {
+  flex-shrink: 0;
+}
+.walking .movie {
+  cursor: grab;
+  touch-action: none;
+}
+.walking .movie:active {
+  cursor: grabbing;
+}
+.stride {
+  margin: 0 auto 12px;
+  background: #102624ba;
+  backdrop-filter: blur(9px);
+  padding: 5px;
+  border-radius: 28px;
+  font-size: 13px;
+  width: fit-content;
+}
+.stride button,
+.imageLine button {
+  font: 18px/1 Arial;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.walkMode[aria-pressed="true"] {
+  border-color: #ffe1a9;
+}
+.photoDialog {
+  color: white;
+  background: #0c231f;
+  border-radius: 22px;
+  width: min(90%, 900px);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 20px;
+  overflow-y: auto;
+  border: 1px solid #ffffff38;
+}
+.photoDialog::backdrop {
+  background: #091814c9;
+  backdrop-filter: blur(10px);
+}
+.imageLine {
+  justify-content: space-between;
+}
+.imageLine p,
+.photoLinks,
+.photoCredit {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #e9e8df;
+}
+.photoCredit {
+  margin: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-height: 110px;
+  overflow-y: auto;
+}
+.photoStage {
+  background: #071814;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin: 14px 0;
+}
+.photoStage img {
+  width: 100%;
+  height: min(56dvh, 640px);
+  object-fit: contain;
+}
+.noPhoto {
+  padding: 60px 0;
+  text-align: center;
+}
+.photoLinks {
+  margin-top: 16px;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.photoDialog a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #f9d198;
+}
+@media (max-width: 640px) {
+  .cinema h1 {
+    max-width: 42vw;
+  }
+  .cinema small {
+    font-size: 10px;
+    letter-spacing: 0;
+    max-width: 36vw;
+  }
+  .lensTools {
+    gap: 4px;
+  }
+  .lensTools button {
+    white-space: nowrap;
+    padding: 9px 8px;
+  }
+  .photoDialog {
+    padding: 12px;
+    width: 95%;
+  }
+  .photoStage img {
+    height: 48dvh;
+  }
+  .imageLine p,
+  .photoCredit,
+  .photoLinks {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  .cinema header {
+    top: 6px;
+  }
+  .cinema footer {
+    bottom: 5px;
+  }
+  .cinema input {
+    margin: 5px 0 0;
+  }
+  .stride {
+    margin-bottom: 4px;
+  }
+  .morePlaces {
+    max-height: 35dvh;
+  }
+}
+
+.cinema {
+  overflow: hidden;
+}
+.foot3 details div {
+  max-height: 44dvh;
+  overflow: auto;
+}
+.foot3 label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.foot3 label input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.stride .changeRoad {
+  font: inherit;
+  white-space: nowrap;
+  padding: 4px 10px;
+  width: auto;
+}
+.stride button {
+  touch-action: manipulation;
+}
+@media (max-width: 580px) {
+  .stride {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .stride button {
+    min-width: 36px;
+  }
+  .cinema h1 {
+    max-width: 38vw;
+  }
+}
+@media (max-width: 365px) {
+  .movieButtons button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .stride {
+    flex-wrap: wrap;
+  }
+  .cinema h1 {
+    max-width: 32vw;
+  }
+}

@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import "./atlas.css";
 import "./flight.css";
+import "./cinema.css";
 import { AuthProvider } from "@/lib/auth-context";
 import Navbar from "@/components/layout/Navbar";
 

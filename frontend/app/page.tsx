@@ -6,6 +6,14 @@ import { api } from "@/lib/api";
 import type { Point } from "@/components/map/Flight";
 import cities from "../cities.json";
 const Flight = dynamic(() => import("@/components/map/Flight"), { ssr: false });
+const Cinema = dynamic(() => import("@/components/map/Cinema"), {
+  ssr: false,
+  loading: () => (
+    <div className="cinema">
+      <div className="wait3">جارٍ تجهيز الرحلة…</div>
+    </div>
+  ),
+});
 const regions: Point[] = cities.map((c) => ({
   ar: c.nameAr,
   en: c.name,
@@ -71,9 +79,11 @@ export default function Home() {
     [orbit, setOrbit] = useState(false),
     [tour, setTour] = useState(-1),
     [mini, setMini] = useState(false);
+  const [film, setFilm] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const read = () => {
+      setFilm(new URLSearchParams(location.search).has("fly"));
       try {
         setSelected(decodeURIComponent(location.hash.slice(1)));
       } catch {
@@ -143,8 +153,9 @@ export default function Home() {
     [target, rows],
   );
   const cityId = region && ids[region.en];
-  function visit(p?: Point, auto = false) {
+  function visit(p?: Point, auto = false, openFlight = true) {
     const key = p?.osm || "";
+    setFilm(openFlight && !!p && !auto && p.kind !== "region");
     if (!auto) {
       setTour(-1);
       setOrbit(false);
@@ -153,9 +164,12 @@ export default function Home() {
     setSelected(key);
     setLandmarks(false);
     setMini(false);
-    const url = "/" + (key ? "#" + encodeURIComponent(key) : "");
+    const url =
+      (openFlight && p && !auto && p.kind !== "region" ? "/?fly=1" : "/") +
+      (key ? "#" + encodeURIComponent(key) : "");
     if (auto) history.replaceState(null, "", url);
     else if (key !== selected) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
   }
   const bethlehem = useMemo(
     () =>
@@ -236,6 +250,19 @@ export default function Home() {
     setOrbit(false);
     setTour(-1);
   };
+  if (film && target)
+    return (
+      <Cinema
+        key={target.osm}
+        point={target}
+        places={(town ? [town, ...sites] : towns).filter((p) => p !== target)}
+        choose={(p) => visit(p)}
+        exit={() => {
+          setFilm(false);
+          history.replaceState(null, "", "/#" + encodeURIComponent(target.osm));
+        }}
+      />
+    );
   return (
     <div
       className={
@@ -278,7 +305,11 @@ export default function Home() {
             {region && (
               <button onClick={() => visit(region)}>‹　{region.ar}</button>
             )}
-            {town && <button onClick={() => visit(town)}>‹　{town.ar}</button>}
+            {town && (
+              <button onClick={() => visit(town, false, false)}>
+                ‹　{town.ar}
+              </button>
+            )}
           </div>
         )}
         <h1 dir="auto" key={selected}>
@@ -347,7 +378,10 @@ export default function Home() {
           />
         )}
         {site && (
-          <button className="back" onClick={() => visit(town || region)}>
+          <button
+            className="back"
+            onClick={() => visit(town || region, false, false)}
+          >
             → العودة إلى {town?.ar || region?.ar}
           </button>
         )}
@@ -382,6 +416,22 @@ export default function Home() {
           )}
         </div>
         <div className="tools">
+          {target && (
+            <button
+              className="air"
+              onClick={() => {
+                stop();
+                setFilm(true);
+                history.replaceState(
+                  null,
+                  "",
+                  "/?fly=1#" + encodeURIComponent(target.osm),
+                );
+              }}
+            >
+              طيران 3D
+            </button>
+          )}
           {!town && route.length > 1 && (
             <button
               className="play"
