@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingRoot:process.cwd(),
   serverExternalPackages:['express','multer','sharp','@prisma/client'],
   images: {
     remotePatterns: [
