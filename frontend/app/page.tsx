@@ -247,6 +247,7 @@ export default function Home() {
         markers={markers}
         onSelect={(p) => visit(p)}
         orbit={orbit}
+        full={tour >= 0 || mini}
         onStop={stop}
       />
       <section className="explorer" dir="rtl" aria-label="دليل الأماكن">
@@ -429,7 +430,11 @@ export default function Home() {
       {target && (
         <div className="camera" dir="rtl">
           <span>
-            {tour >= 0 ? tour + 1 + " / " + route.length + "　" : ""}
+            {tour >= 0 && (
+              <bdi dir="ltr">
+                {tour + 1} / {route.length}　
+              </bdi>
+            )}
             {label(target)}
           </span>
           <button onClick={() => (orbit ? stop() : setOrbit(true))}>

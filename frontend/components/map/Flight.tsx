@@ -17,6 +17,7 @@ type Props = {
   markers: Point[];
   onSelect: (p: Point) => void;
   orbit: boolean;
+  full: boolean;
   onStop: () => void;
 };
 export default function Flight({
@@ -24,6 +25,7 @@ export default function Flight({
   markers,
   onSelect,
   orbit,
+  full,
   onStop,
 }: Props) {
   const box = useRef<HTMLDivElement>(null),
@@ -31,6 +33,13 @@ export default function Flight({
     flat = useRef<Leaf | null>(null);
   const [ready, setReady] = useState(false),
     [simple, setSimple] = useState(false);
+  const [mobile, setMobile] = useState(() => window.innerWidth < 800);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width:799px)");
+    const adapt = () => setMobile(media.matches);
+    media.addEventListener("change", adapt);
+    return () => media.removeEventListener("change", adapt);
+  }, []);
   const select = useRef(onSelect),
     stop = useRef(onStop);
   select.current = onSelect;
@@ -155,7 +164,7 @@ export default function Flight({
   useEffect(() => {
     if (!ready) return;
     const m = map.current,
-      small = window.innerWidth < 800;
+      small = mobile;
     const center: [number, number] = target
       ? [target.lon, target.lat]
       : [35.14, 31.99];
@@ -185,9 +194,11 @@ export default function Flight({
       return;
     }
     if (!m) return;
-    const padding = small
-      ? { top: 12, bottom: 0, left: 0, right: 0 }
-      : { top: 0, bottom: 0, left: 158, right: 385 };
+    m.resize();
+    const padding =
+      small || full
+        ? { top: 12, bottom: 0, left: 0, right: 0 }
+        : { top: 0, bottom: 0, left: 158, right: 385 };
     const focus = {
       center,
       padding,
@@ -222,7 +233,7 @@ export default function Flight({
       m.off("moveend", circle);
       m.stop();
     };
-  }, [target, ready, orbit]);
+  }, [target, ready, orbit, mobile, full]);
   useEffect(() => {
     if (!ready) return;
     const pins: Marker[] = [];
