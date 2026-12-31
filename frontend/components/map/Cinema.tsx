@@ -1,17 +1,36 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import Battir from "./Battir";
 import * as T from "three";
 import Photographs from "./Photographs";
 import { landscape } from "./world";
 import { renderTown } from "./streets";
 import type { Point } from "./Flight";
 
-export default function Cinema({
+type TourProps = {
+  point: Point;
+  places: Point[];
+  exit: () => void;
+  choose: (p: Point) => void;
+};
+export default function Cinema(props: TourProps) {
+  const [scan, setScan] = useState(props.point.osm === "p243");
+  if (scan) return <Battir mapTour={() => setScan(false)} exit={props.exit} />;
+  return (
+    <MapCinema
+      {...props}
+      scan={props.point.osm === "p243" ? () => setScan(true) : undefined}
+    />
+  );
+}
+function MapCinema({
+  scan,
   point,
   places,
   exit,
   choose,
 }: {
+  scan?: () => void;
   point: Point;
   places: Point[];
   exit: () => void;
@@ -324,6 +343,11 @@ export default function Cinema({
           <h1>{name}</h1>
         </div>
         <div className="lensTools">
+          {scan && (
+            <button className="backToScan" onClick={scan}>
+              سفح بتير
+            </button>
+          )}
           <button onClick={reveal}>صور حقيقية</button>
           <button onClick={exit} aria-label="العودة للخريطة">
             ✕　الخريطة

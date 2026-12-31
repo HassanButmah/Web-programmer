@@ -1,0 +1,16 @@
+Battir, as seen from the southwest on 27 September 2018
+Photography by יעקב via Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Battir8794.JPG
+https://commons.wikimedia.org/wiki/File:Battir8780.JPG
+https://commons.wikimedia.org/wiki/File:Batir8774.JPG
+https://commons.wikimedia.org/wiki/File:Battir8781.JPG
+https://commons.wikimedia.org/wiki/File:Battir8787.JPG
+
+Source photographs and this adaptation are available under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+BaladVerse adaptation: multiview feature matching, relative pose estimation, stereo depth reconstruction, interpolation, foreground silhouette tracing, web texture compression and camera animation. Battir8794 is the main view. Battir8780 supplies secondary texture. No missing buildings are procedurally added to this scene. This is a view-dependent reconstruction. It is not a metric survey.
+
+Model data: hillside.bin is a row-major, little-endian uint16 grid of inverse depths (0.72 + 0.46 * value / 65535). Width, height and relative lens parameters are in calibration.json. Projected UVs use the top-left origin. Units are relative to the hillside, not metres.
+
+points.bin stores the confidence-filtered 1152 by 648 stereo samples. Zero marks missing data. Otherwise inverse depth is 0.72 + 0.46 * (sample - 1) / 254. The photo mode uses a smoothed surface and approximates small gaps at the skyline.

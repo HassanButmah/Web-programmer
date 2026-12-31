@@ -5,6 +5,7 @@ import "./globals.css";
 import "./atlas.css";
 import "./flight.css";
 import "./cinema.css";
+import "./battir.css";
 import { AuthProvider } from "@/lib/auth-context";
 import Navbar from "@/components/layout/Navbar";
 

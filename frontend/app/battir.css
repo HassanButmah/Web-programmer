@@ -1,0 +1,283 @@
+body:has(.battirScene) nav {
+  display: none;
+}
+.battirScene {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 201;
+  background: #253d39;
+  color: #fff;
+  overflow: hidden;
+  --margin: clamp(22px, 5vw, 94px);
+}
+.battirCanvas,
+.battirScene::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.battirCanvas {
+  cursor: grab;
+  touch-action: none;
+  background: center center/cover no-repeat url(/battir/poster.webp);
+}
+.battirCanvas:active {
+  cursor: grabbing;
+}
+.battirCanvas canvas {
+  display: block;
+}
+.battirScene::after {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      #0f2028b0,
+      transparent 29%,
+      transparent 62%,
+      #061918ed
+    ),
+    linear-gradient(235deg, #12242142, transparent 36%);
+}
+.battirHead,
+.battirDock {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  text-shadow: 0 2px 9px #091b1a87;
+}
+.battirHead,
+.battirLine,
+.battirTransport,
+.battirByline,
+.battirLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.battirHead {
+  align-items: flex-start;
+  top: max(5.8%, env(safe-area-inset-top));
+}
+.battirHead span {
+  display: block;
+  font: 600 12px/1.5 system-ui;
+  letter-spacing: 3px;
+  color: #faecd3;
+}
+.battirHead h1 {
+  font-size: clamp(50px, 5.7vw, 94px);
+  line-height: 1.12;
+  font-weight: 700;
+  padding-bottom: 10px;
+}
+.battirHead p,
+.battirLine {
+  font-size: 16px;
+  font-weight: 500;
+}
+.battirHead button,
+.battirLine button,
+.battirInfo button {
+  border-radius: 40px;
+  padding: 11px 20px;
+  background: #0a231eca;
+  backdrop-filter: blur(15px);
+  border: 1px solid #ffffff47;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.battirHead button:hover,
+.battirLine button:hover,
+.battirInfo button:hover {
+  background: #213e36;
+}
+.battirDock {
+  bottom: max(4.5%, env(safe-area-inset-bottom));
+}
+.battirLabel {
+  gap: 10px;
+}
+.battirLabel i {
+  background: #ffd394;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #ffd39428;
+}
+.battirTransport {
+  margin: 15px 0 13px;
+  font:
+    13px/1.2 ui-monospace,
+    monospace;
+}
+.battirTransport input {
+  min-width: 0;
+  width: 100%;
+  height: 5px;
+  cursor: pointer;
+  accent-color: #ffdda4;
+  direction: ltr;
+}
+.battirTransport .battirPlay {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #10251c;
+  background: #ffdda4;
+  flex-shrink: 0;
+  text-shadow: none;
+  font-size: 24px;
+}
+.battirByline {
+  font-size: 13px;
+  color: #fbf5e9;
+}
+.battirByline a {
+  font: 12px system-ui;
+  text-align: left;
+}
+.battirByline button,
+.battirInfo a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.battirInfo {
+  max-height: 85dvh;
+  overflow-y: auto;
+  margin: auto;
+  background: #102a24;
+  color: #fffbf0;
+  width: min(540px, 92vw);
+  padding: 28px;
+  border: 1px solid #fff3;
+  border-radius: 20px;
+}
+.battirInfo::backdrop {
+  background: #071611aa;
+  backdrop-filter: blur(7px);
+}
+.battirInfo button {
+  float: left;
+  padding: 8px 12px;
+}
+.battirInfo h2 {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+.battirInfo p {
+  line-height: 1.8;
+  margin: 12px 0;
+  font-size: 15px;
+}
+.battirInfo div {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.battirInfo a {
+  color: #f3cd8e;
+}
+@media (max-width: 650px) {
+  .battirHead h1 {
+    font-size: 52px;
+  }
+  .battirHead p,
+  .battirLine,
+  .battirHead button,
+  .battirLine button {
+    font-size: 13px;
+  }
+  .battirHead span {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .battirHead button,
+  .battirLine button {
+    padding: 10px 13px;
+  }
+  .battirDock {
+    bottom: max(25px, env(safe-area-inset-bottom));
+  }
+  .battirLine,
+  .battirByline {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .battirByline a {
+    font-size: 10px;
+  }
+  .battirByline button {
+    font-size: 12px;
+  }
+  .battirTransport {
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+  .battirTransport .battirPlay {
+    width: 42px;
+    height: 42px;
+  }
+  .battirScene {
+    --margin: 18px;
+  }
+  .cinema .lensTools:has(.backToScan) {
+    max-width: 52vw;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .cinema .lensTools .backToScan {
+    order: 3;
+  }
+}
+@media (max-height: 540px) {
+  .battirHead {
+    top: 12px;
+  }
+  .battirHead h1 {
+    font-size: 36px;
+  }
+  .battirHead p {
+    display: none;
+  }
+  .battirDock {
+    bottom: 12px;
+  }
+  .battirTransport {
+    margin: 4px 0;
+  }
+  .battirTransport .battirPlay {
+    width: 36px;
+    height: 36px;
+  }
+  .battirLine button,
+  .battirHead button {
+    font-size: 13px;
+    padding: 7px 12px;
+  }
+}
+
+.battirTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.battirTools button[aria-pressed="true"] {
+  background: #fee0b3;
+  color: #173631;
+}
+@media (max-width: 620px) {
+  .battirTools {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}

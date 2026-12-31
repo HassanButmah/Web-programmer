@@ -25,3 +25,11 @@ This is an interpretive model. Road widths, heights, materials, facades and vege
 The photo viewer uses the Wikimedia Commons API with per-image author, license and source links. It requests six curated Battir images or searches within 1.5 km elsewhere. Nearby images can show different sites and dates. The aerial and Street View links open Google Maps where coverage exists.
 
 As an optional supplement, the viewer reads neighboring zoom-14 Overture Maps building tiles by range request from the public release archive. It considers only Microsoft ML Buildings with confidence of at least 0.8, filtering likely overlaps with the road and building layers. The user can hide these estimates in scene settings. The scene still works without this supplement. Credits and terms: © OpenStreetMap contributors, Overture Maps Foundation, Microsoft ML Buildings (https://docs.overturemaps.org/attribution/, ODbL 1.0).
+
+## Battir photo tour
+
+The link /?fly=1#p243 opens the Battir photo tour first. It retains the existing map via the walking tour button. The animation is rendered locally in Three.js and does not require a Google API key. A still image is available if WebGL cannot start.
+
+Five Wikimedia Commons photos from 27 September 2018 cover one side of the village. The offline reconstruction used EXIF focal lengths, SIFT correspondences, robust epipolar fitting, triangulation, and a local inverse-depth stereo sweep. The viewer back-projects the smoothed depth grid into a perspective camera. The foreground ridge was traced manually. A fitted distant surface and a second photograph cover some disocclusions. The separate point view shows high-correlation samples before surface smoothing. These measurements have relative scale. Shadows, roofs, occluded areas, and details along the skyline can be incomplete or distorted. The animation does not show present-day street-level geometry.
+
+The photographs, compressed textures and derived Battir scene are CC BY-SA 4.0. See frontend/public/battir/CREDITS.txt for credits, file links and the depth format.
