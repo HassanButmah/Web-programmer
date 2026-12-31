@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { loadHillside } from "./battirView";
-const duration = 22;
+import gallery from "./lanePhotos.json";
 const photos = [
   "Battir8794",
   "Battir8780",
@@ -13,12 +13,17 @@ function clock(t: number) {
   return "0:" + String(Math.floor(t)).padStart(2, "0");
 }
 export default function Battir({
+  street,
+  switchView,
   exit,
   mapTour,
 }: {
+  street: boolean;
+  switchView: () => void;
   exit: () => void;
   mapTour: () => void;
 }) {
+  const duration = street ? 39 : 22;
   const area = useRef<HTMLDivElement>(null),
     track = useRef<HTMLInputElement>(null),
     timer = useRef<HTMLSpanElement>(null);
@@ -36,12 +41,12 @@ export default function Battir({
     y: 0,
     revision: 0,
   });
-  function toggle() {
+  const toggle = useCallback(() => {
     const s = model.current;
     if (s.t >= duration) s.t = 0;
     s.play = !s.play;
     setState(s.play ? "playing" : "paused");
-  }
+  }, [duration]);
   function explain() {
     if (model.current.play) {
       model.current.play = false;
@@ -70,7 +75,11 @@ export default function Battir({
       view = undefined;
     }
     async function start() {
-      view = await loadHillside(div, signal);
+      if (street) {
+        const { loadStreet } = await import("./laneView");
+        if (signal.aborted) return;
+        view = await loadStreet(div, signal);
+      } else view = await loadHillside(div, signal);
       if (signal.aborted) {
         view.dispose();
         return;
@@ -153,7 +162,7 @@ export default function Battir({
       div.ondblclick = null;
       view?.dispose();
     };
-  }, []);
+  }, [street, duration]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (source.current?.open) return;
@@ -170,11 +179,11 @@ export default function Battir({
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [exit, state]);
+  }, [exit, state, toggle]);
   return (
     <section
       className="battirScene"
-      aria-label="جولة فوتوغرامترية في بتير"
+      aria-label={street ? "طيران بين بيوت بتير" : "جولة فوتوغرامترية في بتير"}
       dir="rtl"
     >
       <div className="battirCanvas" ref={area} />
@@ -182,11 +191,18 @@ export default function Battir({
         <div>
           <span dir="ltr">BALADVERSE　 /　 01</span>
           <h1>بتير</h1>
-          <p>بيت لحم　·　٢٧ أيلول ٢٠١٨</p>
+          <p>
+            {street
+              ? "بيت لحم　·　بين بيوت القرية"
+              : "بيت لحم　·　٢٧ أيلول ٢٠١٨"}
+          </p>
         </div>
         <div className="battirTools">
           <button onClick={exit} aria-label="العودة للخريطة">
             الخريطة　✕
+          </button>
+          <button className="changeTour" onClick={switchView}>
+            {street ? "السفح المصوّر" : "بين البيوت"}
           </button>
           {available && state !== "still" && (
             <button
@@ -210,13 +226,28 @@ export default function Battir({
         <div className="battirLine">
           <div className="battirLabel">
             <i />
-            {state === "loading"
-              ? "جارٍ تحميل المشهد…"
-              : state === "still"
-                ? "صورة ثابتة · تعذّر العرض ثلاثي الأبعاد"
-                : inspect
-                  ? "النقاط ثلاثية الأبعاد"
-                  : "السفح من الجنوب الغربي"}
+            {state === "loading" ? (
+              "جارٍ تحميل المشهد…"
+            ) : state === "still" ? (
+              street ? (
+                <a
+                  className="laneMovie"
+                  href="/battir/lane/flight.mp4"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  تعذّر العرض التفاعلي · شغّل الفيديو ↗
+                </a>
+              ) : (
+                "صورة ثابتة · تعذّر العرض ثلاثي الأبعاد"
+              )
+            ) : street ? (
+              "محاكاة ثلاثية الأبعاد"
+            ) : inspect ? (
+              "النقاط ثلاثية الأبعاد"
+            ) : (
+              "السفح من الجنوب الغربي"
+            )}
           </div>
           <button onClick={mapTour}>جولة الخريطة والمشي　←</button>
         </div>
@@ -276,14 +307,22 @@ export default function Battir({
           </div>
         )}
         <div className="battirByline">
-          <button onClick={explain}>كيف بُني المشهد؟</button>
+          <button onClick={explain}>
+            {street ? "صور بتير ومصادر الجولة" : "كيف بُني المشهد؟"}
+          </button>
           <a
-            href="/battir/CREDITS.txt"
+            href={street ? "/battir/lane/credits.txt" : "/battir/CREDITS.txt"}
             target="_blank"
             rel="noreferrer"
             dir="ltr"
           >
-            <bdi>יעקב</bdi> · Wikimedia Commons · CC BY-SA 4.0
+            {street ? (
+              "© OpenStreetMap · Mapzen · Commons"
+            ) : (
+              <>
+                <bdi>יעקב</bdi> · Wikimedia Commons · CC BY-SA 4.0
+              </>
+            )}
           </a>
         </div>
       </div>
@@ -291,46 +330,95 @@ export default function Battir({
         <button onClick={() => source.current?.close()} aria-label="إغلاق">
           ✕
         </button>
-        <h2>بتير من خمس زوايا تصوير</h2>
-        <p>
-          التُقطت الصور في ٢٧ أيلول ٢٠١٨ من الجهة الجنوبية الغربية. قارنّا مواقع
-          التفاصيل المشتركة بين الصور لحساب العمق النسبي وبناء سطح ثلاثي الأبعاد
-          للسفح.
-        </p>
-        <p>
-          حدّدنا حواف الأفق يدويًا وقدّرنا العمق في الفراغات. تظلّ الأجزاء المحجوبة
-          وخلفيات المباني خارج مجال التصوير. قد تظهر تشوّهات قرب الحواف، وقد تغيّر
-          المكان منذ التصوير.
-        </p>
-        <p>
-          في عرض سحابة النقاط، تظهر أماكن القياس وتتّضح الفراغات بين النقاط عند
-          الدوران. اسحب لتغيير زاوية النظر قليلًا، وانقر مرتين لإعادتها. للتنقّل
-          على الطرق، اختَر جولة الخريطة والمشي.
-        </p>
-        <p>
-          الصور الأصلية من تصوير <bdi>יעקב</bdi> على ويكيميديا كومنز. الصور
-          والمشهد المشتق منها متاحان بموجب{" "}
-          <a
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY-SA 4.0
-          </a>
-          .
-        </p>
-        <div dir="ltr">
-          {photos.map((p) => (
+        {street ? (
+          <>
+            <h2>بتير عن قرب</h2>
             <a
-              href={"https://commons.wikimedia.org/wiki/File:" + p + ".JPG"}
+              className="laneMovie"
+              href="/battir/lane/flight.mp4"
               target="_blank"
               rel="noreferrer"
-              key={p}
             >
-              {p}
+              شاهد الرحلة كفيديو · ٣٩ ثانية ↗
             </a>
-          ))}
-        </div>
+            <p>
+              تتبع الكاميرا نحو ٤٠٦ أمتار من طرق بتير على خريطة OpenStreetMap.
+              اسحب لتغيير زاوية النظر، وانقر مرتين لتعود إلى اتجاه الرحلة.
+            </p>
+            <p>
+              مواضع البيوت وحدودها من الخريطة، والتضاريس من Mapzen. ارتفاعات
+              البيوت وواجهاتها وتفاصيل الطريق تقديرية. استخدمنا أجزاء من صور
+              القرية للحجر وبعض الواجهات البعيدة وخلفية السفح. الصور من سنوات
+              ومواقع مختلفة، ولا تغطي مسار الرحلة بالكامل.
+            </p>
+            <a href="/battir/lane/credits.txt" target="_blank" rel="noreferrer">
+              المصادر والتراخيص · CC BY-SA 4.0
+            </a>
+            <div className="laneAlbum">
+              {gallery.map((p) => (
+                <figure key={p.i}>
+                  <a href={p.link} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={"/battir/lane/" + p.i + ".webp"}
+                      width="1024"
+                      height="680"
+                      loading="lazy"
+                      alt={p.caption}
+                    />
+                    {p.caption} ↗
+                  </a>
+                  <figcaption dir="ltr">
+                    {p.author} · {p.license}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2>بتير من خمس زوايا تصوير</h2>
+            <p>
+              التُقطت الصور في ٢٧ أيلول ٢٠١٨ من الجهة الجنوبية الغربية. قارنّا
+              مواقع التفاصيل المشتركة بين الصور لحساب العمق النسبي وبناء سطح
+              ثلاثي الأبعاد للسفح.
+            </p>
+            <p>
+              حدّدنا حواف الأفق يدويًا وقدّرنا العمق في الفراغات. تظلّ الأجزاء
+              المحجوبة وخلفيات المباني خارج مجال التصوير. قد تظهر تشوّهات قرب
+              الحواف، وقد تغيّر المكان منذ التصوير.
+            </p>
+            <p>
+              في عرض سحابة النقاط، تظهر أماكن القياس وتتّضح الفراغات بين النقاط
+              عند الدوران. اسحب لتغيير زاوية النظر قليلًا، وانقر مرتين لإعادتها.
+              للتنقّل على الطرق، اختَر جولة الخريطة والمشي.
+            </p>
+            <p>
+              الصور الأصلية من تصوير <bdi>יעקב</bdi> على ويكيميديا كومنز. الصور
+              والمشهد المشتق منها متاحان بموجب{" "}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                CC BY-SA 4.0
+              </a>
+              .
+            </p>
+            <div dir="ltr">
+              {photos.map((p) => (
+                <a
+                  href={"https://commons.wikimedia.org/wiki/File:" + p + ".JPG"}
+                  target="_blank"
+                  rel="noreferrer"
+                  key={p}
+                >
+                  {p}
+                </a>
+              ))}
+            </div>
+          </>
+        )}
       </dialog>
     </section>
   );

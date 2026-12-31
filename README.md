@@ -26,9 +26,13 @@ The photo viewer uses the Wikimedia Commons API with per-image author, license a
 
 As an optional supplement, the viewer reads neighboring zoom-14 Overture Maps building tiles by range request from the public release archive. It considers only Microsoft ML Buildings with confidence of at least 0.8, filtering likely overlaps with the road and building layers. The user can hide these estimates in scene settings. The scene still works without this supplement. Credits and terms: © OpenStreetMap contributors, Overture Maps Foundation, Microsoft ML Buildings (https://docs.overturemaps.org/attribution/, ODbL 1.0).
 
-## Battir photo tour
+## Battir street flight and hillside reconstruction
 
-The link /?fly=1#p243 opens the Battir photo tour first. It retains the existing map via the walking tour button. The animation is rendered locally in Three.js and does not require a Google API key. A still image is available if WebGL cannot start.
+The link /?fly=1#p243 opens a 39-second street flight first. A perspective camera follows about 406 m of mapped ways with a separate aerial approach. The only focal length change happens when switching between portrait and landscape layouts. Use the timeline to seek, drag to look around, and double-click to recenter. The gallery links to ten additional photographs, their licenses, and a silent MP4 alternative. A separate button opens the original hillside reconstruction. The map and walking tour are still available.
+
+The street scene uses an offline OpenStreetMap extract and a 16 m elevation grid derived from Mapzen Terrain Tiles. Building footprints, street centerlines and terrace lines come from mapped features. Heights, facade details, vegetation and street furniture are illustrative. Three local photographs contribute texture samples. No photographic street survey is implied. See frontend/public/battir/lane/credits.txt for provenance, coordinate system and licenses. The interactive flight requires WebGL 2 and runs without a map API key.
+
+### Hillside photo tour
 
 Five Wikimedia Commons photos from 27 September 2018 cover one side of the village. The offline reconstruction used EXIF focal lengths, SIFT correspondences, robust epipolar fitting, triangulation, and a local inverse-depth stereo sweep. The viewer back-projects the smoothed depth grid into a perspective camera. The foreground ridge was traced manually. A fitted distant surface and a second photograph cover some disocclusions. The separate point view shows high-correlation samples before surface smoothing. These measurements have relative scale. Shadows, roofs, occluded areas, and details along the skyline can be incomplete or distorted. The animation does not show present-day street-level geometry.
 

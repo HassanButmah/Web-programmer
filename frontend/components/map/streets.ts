@@ -100,7 +100,7 @@ function facade(random: () => number) {
   return texture;
 }
 // Crossed canopies give trees a soft outline while sharing a single geometry and draw call.
-function canopy(random: () => number) {
+export function canopy(random: () => number) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const c = canvas.getContext("2d")!;

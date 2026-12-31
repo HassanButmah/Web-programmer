@@ -1,0 +1,56 @@
+BaladVerse | Battir – street flight
+
+Roads, building outlines, field boundaries and terrace lines © OpenStreetMap contributors (ODbL 1.0).
+https://www.openstreetmap.org/copyright | https://download.geofabrik.de/asia/israel-and-palestine.html
+Local extract in block.json, x east / z south (metres), origin 35.13540 E, 31.72543 N. Widths estimated.
+Route ways: 401203874, 401202987, 401203083, 401203296, 401203768, 401203594, 401203073, 401202968, 401203380, 401203503, 401203355, 401203532. Derived map data available under https://opendatacommons.org/licenses/odbl/1-0/
+Elevation: Mapzen Terrain Tiles (AWS, Terrarium z13), includes SRTM data.
+https://registry.opendata.aws/terrain-tiles/ | https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Buildings, windows, roof details, greenery, sun, road widths and heights are visual estimates.
+This is an illustrative 3D flight, not a street-level photographic survey.
+
+Ground: Poly Haven CC0, https://polyhaven.com/a/grass_path_2 and https://polyhaven.com/a/aerial_grass_rock
+Surface textures: Poly Haven CC0, https://polyhaven.com/a/asphalt_01 and https://polyhaven.com/a/stone_brick_wall_001
+Wikimedia Commons references (resized, WebP). Selected details from 11, 14 and 18 also used as materials.
+Scene artwork shared under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Original images retain the licenses below. Photo numbers correspond to filenames.
+
+14. Beitar-175.jpg — Bukvoed / CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Beitar-175.jpg
+https://creativecommons.org/licenses/by/4.0
+
+18. Village of Battir.jpg — Labour Palestine / CC BY 2.0
+https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg
+https://creativecommons.org/licenses/by/2.0
+
+43. BattirMosque8795.JPG — יעקב / CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:BattirMosque8795.JPG
+https://creativecommons.org/licenses/by-sa/4.0
+
+17. Pattir3.jpg — Malek111000 / CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Pattir3.jpg
+https://creativecommons.org/licenses/by-sa/3.0
+
+73. Battir-Land-of-Olives-and-Vines.jpg — Ali.batha / CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Battir-Land-of-Olives-and-Vines.jpg
+https://creativecommons.org/licenses/by-sa/4.0
+
+11. Beitar-164.jpg — Bukvoed / CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Beitar-164.jpg
+https://creativecommons.org/licenses/by/4.0
+
+13. Beitar-187.jpg — Bukvoed / CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Beitar-187.jpg
+https://creativecommons.org/licenses/by/4.0
+
+30. مقام ابو يزيد البسطامي - بلدة بتير.jpg — Hadi Hijjawi / CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:%D9%85%D9%82%D8%A7%D9%85_%D8%A7%D8%A8%D9%88_%D9%8A%D8%B2%D9%8A%D8%AF_%D8%A7%D9%84%D8%A8%D8%B3%D8%B7%D8%A7%D9%85%D9%8A_-_%D8%A8%D9%84%D8%AF%D8%A9_%D8%A8%D8%AA%D9%8A%D8%B1.jpg
+https://creativecommons.org/licenses/by-sa/4.0
+
+19. Palestine- West Bank- Batter- agricultural lands-UAWC.jpg — UAWC / CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Palestine-_West_Bank-_Batter-_agricultural_lands-UAWC.jpg
+https://creativecommons.org/licenses/by-sa/4.0
+
+74. BattirVillageJan212023.jpg — Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר / CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:BattirVillageJan212023.jpg
+https://creativecommons.org/licenses/by-sa/4.0

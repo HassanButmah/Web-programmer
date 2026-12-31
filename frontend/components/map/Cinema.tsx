@@ -15,7 +15,17 @@ type TourProps = {
 };
 export default function Cinema(props: TourProps) {
   const [scan, setScan] = useState(props.point.osm === "p243");
-  if (scan) return <Battir mapTour={() => setScan(false)} exit={props.exit} />;
+  const [street, setStreet] = useState(true);
+  if (scan)
+    return (
+      <Battir
+        key={street ? "street" : "hill"}
+        street={street}
+        switchView={() => setStreet(!street)}
+        mapTour={() => setScan(false)}
+        exit={props.exit}
+      />
+    );
   return (
     <MapCinema
       {...props}
@@ -345,7 +355,7 @@ function MapCinema({
         <div className="lensTools">
           {scan && (
             <button className="backToScan" onClick={scan}>
-              سفح بتير
+              جولة بتير
             </button>
           )}
           <button onClick={reveal}>صور حقيقية</button>
